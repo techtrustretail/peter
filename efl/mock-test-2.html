@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormy's Story Lab · Mock Test 2</title>
+<style>
+:root{--mint:#2bb58a;--mint2:#d9f7ea;--mint3:#effcf6;--choc:#5b3a29;--choc2:#8a5a3c;--cream:#fffaf2;--gold:#f6b93b;--red:#e5604d;--blue:#3b82c4}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS","Comic Sans MS",system-ui,sans-serif;background:var(--cream);color:var(--choc);font-size:18px;line-height:1.5}
+header{background:linear-gradient(135deg,var(--mint),#1f8f6c);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:20}
+header h1{font-size:20px;margin:0;flex:1}
+.stars{background:#fff;color:var(--choc);border-radius:20px;padding:4px 12px;font-weight:bold}
+nav{display:flex;gap:6px;padding:8px;background:var(--mint2);overflow-x:auto;position:sticky;top:52px;z-index:19}
+nav button{flex:1;min-width:110px;border:0;border-radius:14px;padding:10px 8px;font-size:16px;font-weight:bold;background:#fff;color:var(--choc);cursor:pointer}
+nav button.on{background:var(--choc);color:#fff}
+main{max-width:900px;margin:0 auto;padding:12px}
+.tab{display:none}.tab.on{display:block}
+.card{background:#fff;border-radius:18px;padding:14px 16px;margin:12px 0;box-shadow:0 3px 0 #e8dccd}
+h2{margin:6px 0 8px;font-size:22px}h3{margin:6px 0;font-size:19px}
+.btn{border:0;border-radius:14px;padding:10px 16px;font-size:17px;font-weight:bold;cursor:pointer;background:var(--mint);color:#fff;margin:4px 4px 4px 0;min-height:46px}
+.btn.choc{background:var(--choc)}.btn.gold{background:var(--gold);color:var(--choc)}.btn.ghost{background:var(--mint3);color:var(--choc);border:2px solid var(--mint2)}
+.btn.red{background:var(--red)}
+.chip{display:inline-block;border:2px solid var(--mint);background:var(--mint3);border-radius:20px;padding:6px 12px;margin:4px;font-size:16px;cursor:pointer;user-select:none}
+.chip:active{transform:scale(.95)}
+.chip.used{background:var(--mint);color:#fff}
+.lab{font-size:14px;font-weight:bold;color:var(--choc2);text-transform:uppercase;letter-spacing:.5px;margin-top:8px}
+textarea{width:100%;min-height:70px;border:2px solid var(--mint2);border-radius:14px;padding:10px;font-size:18px;font-family:inherit;color:var(--choc)}
+/* reading */
+#passage{position:sticky;top:110px;z-index:10;background:#fffdf7;border:3px solid var(--choc2);border-radius:18px;max-height:42vh;overflow-y:auto;padding:10px 14px;box-shadow:0 6px 12px rgba(0,0,0,.08)}
+#passage.small{max-height:18vh}
+.ptitle{display:flex;align-items:center;gap:8px}
+.ptitle h3{flex:1}
+.part{font-weight:bold;color:var(--mint);margin:8px 0 2px}
+.line{display:flex;gap:10px;padding:3px 6px;border-radius:8px}
+.line b{min-width:24px;color:var(--choc2);text-align:right}
+.line.hi{background:#fff1b8;outline:2px solid var(--gold)}
+.qpart{background:var(--choc);color:#fff;display:inline-block;border-radius:12px;padding:4px 12px;margin-top:14px}
+.q{border-left:6px solid var(--mint);scroll-margin-top:60vh}
+.q .top{display:flex;gap:8px;align-items:flex-start}
+.qn{background:var(--mint);color:#fff;border-radius:50%;min-width:34px;height:34px;display:flex;align-items:center;justify-content:center;font-weight:bold}
+.marks{background:var(--gold);border-radius:10px;padding:0 8px;font-size:14px;font-weight:bold;white-space:nowrap}
+.two{color:var(--red);font-size:15px;font-weight:bold}
+.ans{display:none;background:var(--mint3);border:2px dashed var(--mint);border-radius:14px;padding:10px;margin-top:8px}
+.ans.show{display:block}
+.tip{font-size:15px;color:var(--choc2);margin-top:6px}
+.score{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.done{opacity:.75}
+.badge{display:inline-block;padding:2px 10px;border-radius:10px;font-weight:bold;font-size:15px}
+.big{font-size:26px;font-weight:bold}
+.level{display:none;background:var(--mint3);border-radius:12px;padding:8px 12px;margin:6px 0}
+.level.show{display:block}
+.level span{font-weight:bold;color:var(--mint)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px}
+.pick{border:3px solid var(--mint2);border-radius:16px;background:#fff;padding:12px;text-align:center;cursor:pointer;font-weight:bold;font-size:17px}
+.pick.on{border-color:var(--choc);background:var(--mint3)}
+.sense{border-radius:16px;padding:10px;margin:8px 0;background:var(--mint3)}
+.mine{background:#fffdf7;border:2px solid var(--gold);border-radius:14px;padding:10px;min-height:50px}
+.mine div{margin:4px 0}
+.mt{display:flex;flex-direction:column;align-items:center}
+.mountain{width:100%;max-width:620px}
+.step{border-left:8px solid var(--mint)}
+.step.s2{border-color:#6cc6a8}.step.s3{border-color:var(--red)}.step.s4{border-color:var(--blue)}.step.s5{border-color:var(--gold)}
+.conn td,.conn th{padding:6px 8px;border-bottom:1px solid #eee;vertical-align:top;font-size:16px}
+.conn{width:100%;border-collapse:collapse}
+.bag{font-size:54px;text-align:center;letter-spacing:12px;min-height:70px}
+.flip{font-size:26px;font-weight:bold;text-align:center;background:var(--choc);color:#fff;border-radius:16px;padding:18px;margin:8px 0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--choc);color:#fff;padding:12px 20px;border-radius:20px;font-weight:bold;display:none;z-index:50;font-size:18px}
+.vi{font-size:14px;color:#9a7b66}
+.home{color:#fff;text-decoration:none;font-size:24px}
+</style>
+</head>
+<body>
+<header><h1>🐱 Stormy's Story Lab · Mock Test 2</h1><span class="stars">⭐ <span id="starN">0</span></span></header>
+<nav>
+ <button data-t="read" class="on">📖 Reading</button>
+ <button data-t="up">⬆️ Upgrade</button>
+ <button data-t="sense">👀 5 Senses</button>
+ <button data-t="mount">🏔️ Story</button>
+ <button data-t="link">🔗 Linkers</button>
+ <button data-t="tell">🎤 Tell it</button>
+</nav>
+<main>
+
+<!-- READING -->
+<section id="read" class="tab on">
+ <div id="passage">
+  <div class="ptitle"><h3>🏮 The Lantern in the Attic</h3>
+   <button class="btn ghost" onclick="togglePassage()" id="pbtn">↕ Smaller</button>
+   <button class="btn ghost" onclick="readPassage()">🔈</button></div>
+  <div id="lines"></div>
+ </div>
+ <div class="card"><b>How to play:</b> Read the story above (it stays at the top, scroll inside it 👆). Answer each question in your head or say it out loud. Then tap <b>👀 Best answer</b> and give yourself a score honestly. Tap <b>🔍 Find it</b> to light up the clue!
+ <div class="big" style="margin-top:6px">Score: <span id="rscore">0</span>/25 <span id="rdone" class="vi"></span></div>
+ <button class="btn ghost" onclick="resetReading()">↺ Start again</button></div>
+ <div id="qs"></div>
+</section>
+
+<!-- UPGRADE -->
+<section id="up" class="tab">
+ <div class="card"><h2>⬆️ Upgrade 1 Sentence</h2>
+ Turn a boring sentence into a WOW sentence in 3 steps. Tap the hint words to add them to your sentence (less typing!). Then open the 3 levels to compare.</div>
+ <div class="grid" id="upList"></div>
+ <div id="upBox"></div>
+</section>
+
+<!-- SENSES -->
+<section id="sense" class="tab">
+ <div class="card"><h2>👀 5 Senses Detective</h2>Choose a place. Tap one idea for each sense. Your description builds itself below! Then read it aloud. 🔈</div>
+ <div class="grid" id="senseList"></div>
+ <div id="senseBox"></div>
+</section>
+
+<!-- STORY MOUNTAIN -->
+<section id="mount" class="tab">
+ <div class="card"><h2>🏔️ Story Mountain Builder</h2>
+ Every great story climbs a mountain: 5 steps = 5 paragraphs. Pick a story, then for each step tap a <b>linker</b> and a <b>sentence starter</b>, and finish the sentence.
+ <div class="mt"><svg class="mountain" viewBox="0 0 620 210">
+  <polygon points="20,200 310,30 600,200" fill="#d9f7ea" stroke="#2bb58a" stroke-width="4"/>
+  <g font-size="15" font-weight="bold" fill="#5b3a29" text-anchor="middle">
+   <circle cx="70" cy="180" r="16" fill="#2bb58a"/><text x="70" y="186" fill="#fff">1</text><text x="70" y="160">Opening</text>
+   <circle cx="180" cy="110" r="16" fill="#6cc6a8"/><text x="180" y="116" fill="#fff">2</text><text x="135" y="95">Build-up</text>
+   <circle cx="310" cy="45" r="16" fill="#e5604d"/><text x="310" y="51" fill="#fff">3</text><text x="310" y="22">Problem!</text>
+   <circle cx="440" cy="110" r="16" fill="#3b82c4"/><text x="440" y="116" fill="#fff">4</text><text x="490" y="95">Solution</text>
+   <circle cx="550" cy="180" r="16" fill="#f6b93b"/><text x="550" y="186" fill="#fff">5</text><text x="550" y="160">Ending</text>
+  </g></svg></div></div>
+ <div class="grid" id="storyList"></div>
+ <div id="steps"></div>
+ <div class="card"><h3>📜 My whole story</h3><div class="mine" id="whole"></div>
+ <button class="btn" onclick="speak(wholeText())">🔈 Read my story</button>
+ <button class="btn gold" onclick="checkStory()">✅ Check my story</button>
+ <div id="storyCheck"></div></div>
+</section>
+
+<!-- LINKERS -->
+<section id="link" class="tab">
+ <div class="card"><h2>🔗 Linker Treasure Chest</h2>Linkers glue your story together. Tap any linker to hear it. Try a different one every paragraph!</div>
+ <div id="linkBox"></div>
+ <div class="card"><h3>🎯 Linker quiz</h3><div id="lq"></div></div>
+</section>
+
+<!-- TELL -->
+<section id="tell" class="tab">
+ <div class="card"><h2>🎒 Mystery Story Bag</h2>Shake the bag! Tell a story out loud that uses ALL 3 things. Use the Story Mountain: Opening, Build-up, Problem, Solution, Ending.
+  <div class="bag" id="bag">🎒</div>
+  <div id="bagInfo" style="text-align:center"></div>
+  <div style="text-align:center"><button class="btn choc" onclick="shake()">🎲 Shake the bag</button> <button class="btn gold" onclick="told()">⭐ I told my story!</button></div></div>
+ <div class="card"><h2>🙌 "Yes, and…" Game</h2>Take turns with Mum or Dad. Each person says ONE sentence. Flip a card: your sentence must start with that linker! Aim for 10 sentences.
+  <div class="flip" id="flip">Tap to flip 🃏</div>
+  <div style="text-align:center"><button class="btn" onclick="flipCard()">🃏 Flip</button> <span class="big" id="yesN">0</span>/10</div></div>
+ <div class="card"><h2>🎤 Storyteller's 4 Secrets</h2>
+  <div class="sense">1️⃣ <b>Hook first.</b> Never "One day…". Try: <i>"Something was waiting for me at the gate."</i></div>
+  <div class="sense">2️⃣ <b>Pause before the scary part.</b> "Then… (wait 1 second) …it moved."</div>
+  <div class="sense">3️⃣ <b>Change your voice</b> for each character: tiny kitten voice, deep giant voice!</div>
+  <div class="sense">4️⃣ <b>End with a feeling.</b> How did the character feel? What changed?</div></div>
+ <div class="card"><h2>🎙️ Reporter Game</h2>Mum or Dad is the reporter. Answer as the character, and SHOW your feelings!
+  <div class="flip" id="rep" style="background:var(--mint)">Tap for a question 🎙️</div>
+  <div style="text-align:center"><button class="btn" onclick="reporter()">🎙️ Next question</button></div>
+  <div class="tip">Good answer: "My whiskers were shaking and my tummy rumbled!" not just "I was scared."</div></div>
+</section>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const KEY="peter-mock2-lab";
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){}S.r=S.r||{};S.stars=S.stars||0;S.story=S.story||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}$("#starN").textContent=S.stars}
+function star(n,msg){S.stars+=n;save();toast(msg||"⭐ +"+n+" star!")}
+function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(t._t);t._t=setTimeout(()=>t.style.display="none",1600)}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#"+b.dataset.t).classList.add("on");scrollTo(0,0)});
+
+/* ---------- READING ---------- */
+const LINES=[
+[1,1,"Rain tapped on the windows of Grandma's old house like impatient fingers."],
+[1,2,"Mia had been bored all afternoon, and the clock in the hall ticked slowly."],
+[1,3,"Grandma had told her never to go into the attic, because the stairs were old and wobbly."],
+[2,4,"That night, Mia heard a soft humming above her bedroom ceiling."],
+[2,5,"She sat up and held her breath."],
+[2,6,"A ribbon of blue light was sliding under the attic door."],
+[2,7,"“Grandma?” she called quietly."],
+[2,8,"Nobody answered."],
+[2,9,"Mia knew she should stay in bed. Although her legs were shaking, she climbed the creaky stairs."],
+[3,10,"Carefully, Mia pushed the door open. The attic was glowing."],
+[3,11,"An old lantern hung from a wooden beam, swaying like a boat on a calm sea. Tiny lights swirled inside it like fireflies in a jar."],
+[3,12,"Dusty boxes were piled up to the ceiling, and an empty rocking chair was rocking all by itself."],
+[4,13,"Mia tiptoed closer. As she touched the lantern, the humming stopped. The attic fell silent."],
+[4,14,"Suddenly, the little glass door of the lantern creaked open."],
+[4,15,"A tiny folded map floated out and landed in her hand."],
+[4,16,"At the top, in Grandma's curly handwriting, it said: For Mia, when she is brave enough."]];
+const QS=[
+["Part 1",1,"Why was Mia not allowed to go into the attic?",1,[3],"Because the stairs were old and wobbly, so Grandma told her never to go in.","Use 'because' + the clue from line 3."],
+["Part 1",2,"Find and copy one <b>simile</b> from Part 1.",1,[1],"“like impatient fingers”","A simile uses LIKE or AS. Copy it exactly."],
+["Part 1",3,"What does the simile make you imagine about the <b>rain</b>?",1,[1],"The rain was tapping again and again, quickly and noisily, as if it wanted to come in.","Describe the RAIN. Don't invent a new story! (Trap from Test 1 🪤)"],
+["Part 1",4,"Find and copy <b>one phrase</b> that shows time was passing slowly.",1,[2],"“the clock in the hall ticked slowly”",""],
+["Part 2",5,"What did Mia hear that night?",1,[4],"A soft humming above her bedroom ceiling.",""],
+["Part 2",6,"What did Mia see under the attic door?",1,[6],"A ribbon of blue light.",""],
+["Part 2",7,"The writer uses a very short sentence: <i>Nobody answered.</i> Why?",1,[8],"To build tension and show how silent and spooky it was, because nobody was there.","Short sentence = tension / suspense."],
+["Part 2",8,"Find and copy a <b>connective</b> that shows contrast in Part 2.",1,[9],"“Although”","Contrast words: however, although, but."],
+["Part 2",9,"Explain <b>in your own words</b>: <i>Although her legs were shaking, she climbed the creaky stairs.</i>",2,[9],"1) She was very scared, 2) but she really wanted to find out what was up there, so she went anyway.","2 marks = 2 ideas: the feeling + what she did anyway."],
+["Part 3",10,"Which word in the first sentence of Part 3 is an <b>adverb</b>?",1,[10],"“Carefully”","Adverbs often end in -ly and tell HOW."],
+["Part 3",11,"What does <i>swaying like a boat on a calm sea</i> help you imagine about the <b>lantern</b>?",1,[11],"The lantern was moving gently and slowly from side to side.","Describe the LANTERN, not the sea! (Trap from Test 1 🪤)"],
+["Part 3",12,"Name <b>two</b> things in the attic that show something magical is happening.",2,[10,11,12],"1) Tiny lights swirling inside the lantern. 2) The empty rocking chair rocking by itself. (or: the attic was glowing)","Two THINGS, not describing words. (Trap from Test 1 🪤)"],
+["Part 4",13,"What happens when Mia touches the lantern?",1,[13],"The humming stopped and the attic fell silent.",""],
+["Part 4",14,"Find and copy <b>one word</b> that means <i>walked quietly on the front of her feet</i>.",1,[13],"“tiptoed”",""],
+["Part 4",15,"Find <b>two</b> pieces of evidence that the attic is old.",2,[11,12,3],"1) Dusty boxes. 2) An old lantern / a wooden beam (or: the old, wobbly stairs).","2 marks = 2 quotes from the story."],
+["Part 4",16,"Who do you think left the map for Mia? Give <b>one</b> piece of evidence.",1,[16],"Grandma, because it was written in Grandma's curly handwriting.","Answer + because + clue."],
+["Whole story",17,"How do Mia's feelings <b>change</b> between Part 2 and Part 4? Give <b>two</b> feelings.",2,[9,15,16],"In Part 2 she feels scared / nervous ➔ in Part 4 she feels amazed / surprised (or brave / proud).","CHANGE = before ➔ after. (Trap from Test 1 🪤)"],
+["Whole story",18,"Was it a good idea for Mia to go into the attic? Yes or No? Give a reason.",1,[3,16],"Any good reason! No, because Grandma said the stairs were dangerous. / Yes, because she found a special map from Grandma.","Choose, then give a reason with 'because'."],
+["Whole story",19,"What do you think Mia will do next? Use the ending to explain.",1,[15,16],"She will open the map and follow it, because Grandma left it for her and says she is brave enough.","NEVER leave it blank! Guess + because + clue."],
+["Whole story",20,"In line 14, which <b>sense</b> does the word <i>creaked</i> use?",1,[14],"Hearing 👂","See, hear, smell, touch, taste."],
+["Whole story",21,"Why do you think the writer ends the story with Grandma's message?",1,[16],"To make the reader curious, and to show Grandma knew Mia would come, so the adventure is just beginning.","Think: how does the reader feel at the end?"]];
+function drawLines(){let h="",p=0;LINES.forEach(([pt,n,t])=>{if(pt!==p){p=pt;h+=`<div class="part">Part ${pt}</div>`}h+=`<div class="line" id="L${n}"><b>${n}</b><span>${t}</span></div>`});$("#lines").innerHTML=h}
+function togglePassage(){const p=$("#passage");p.classList.toggle("small");$("#pbtn").textContent=p.classList.contains("small")?"↕ Bigger":"↕ Smaller"}
+function readPassage(){speak(LINES.map(l=>l[2]).join(" "))}
+function findIt(refs){document.querySelectorAll(".line").forEach(l=>l.classList.remove("hi"));refs.forEach(n=>$("#L"+n).classList.add("hi"));const el=$("#L"+refs[0]);const P=$("#passage");P.classList.remove("small");P.scrollTop=el.offsetTop-50}
+function drawQs(){let h="",p="";QS.forEach(([pt,n,q,m,refs,a,tip],i)=>{if(pt!==p){p=pt;h+=`<div class="qpart">Questions on ${pt}</div>`}
+ const sc=S.r[n];h+=`<div class="card q ${sc!=null?"done":""}" id="Q${n}"><div class="top"><div class="qn">${n}</div><div style="flex:1">${q} <span class="marks">${m} mark${m>1?"s":""}</span>${m>1?'<div class="two">✌️ 2 marks = write 2 ideas!</div>':""}</div></div>
+ <div style="margin-top:6px"><button class="btn ghost" onclick="speak(this.closest('.q').querySelector('.top div:nth-child(2)').innerText)">🔈</button>
+ <button class="btn ghost" onclick="findIt([${refs}])">🔍 Find it</button>
+ <button class="btn choc" onclick="this.closest('.q').querySelector('.ans').classList.toggle('show')">👀 Best answer</button></div>
+ <div class="ans ${sc!=null?"show":""}"><b>⭐ Full-mark answer:</b><br>${a}${tip?`<div class="tip">💡 ${tip}</div>`:""}
+ <div class="score">${sc!=null?`<span class="badge" style="background:var(--mint2)">You scored ${sc}/${m}</span>`:`<span>Did you get it?</span>
+ <button class="btn" onclick="rate(${n},${m})">✅ Yes!</button>${m>1?`<button class="btn gold" onclick="rate(${n},1)">🌗 1 idea only</button>`:""}<button class="btn red" onclick="rate(${n},0)">❌ Not yet</button>`}</div></div></div>`});
+ $("#qs").innerHTML=h;calc()}
+function rate(n,v){S.r[n]=v;if(v>0)star(v,v>1?"🌟 Double star!":"⭐ Nice!");else toast("💪 Now you know it!");save();drawQs()}
+function calc(){const t=Object.values(S.r).reduce((a,b)=>a+b,0),d=Object.keys(S.r).length;$("#rscore").textContent=t;$("#rdone").textContent=`(${d}/21 questions done)`;if(d===21)toast(t>=21?"🏆 Champion reader!":"🎉 Test finished! Check the ❌ ones again.")}
+function resetReading(){if(confirm("Start the reading test again?")){S.r={};save();drawQs()}}
+
+/* ---------- UPGRADE ---------- */
+const UP=[
+{b:"The dog ran.",e:"🐶",adj:["muddy","excited","fluffy","tiny"],verb:["dashed","raced","bounded","zoomed"],adv:["Suddenly,","Happily,","Without warning,"],where:["across the garden","down the street","through the puddles"],sim:["like a rocket","like a furry bullet","as fast as the wind"],L:["The <span>muddy</span> dog ran.","The muddy dog <span>dashed across the garden</span>.","<span>Suddenly,</span> the muddy dog dashed across the garden <span>like a furry rocket</span>."]},
+{b:"The girl was sad.",e:"😢",adj:["little","lonely","quiet"],verb:["sobbed","sniffed","stared at the floor","hid her face"],adv:["Slowly,","Quietly,","All alone,"],where:["in the corner","under the tree","by the window"],sim:["as quiet as a mouse","like a wilting flower","her tears fell like rain"],L:["The <span>lonely</span> girl was sad.","The lonely girl <span>sat in the corner and sniffed</span>. <i>(show, don't tell!)</i>","<span>Quietly,</span> the lonely girl hid her face as tears rolled down her cheeks <span>like raindrops on a window</span>."]},
+{b:"It rained.",e:"🌧️",adj:["heavy","icy","fat","noisy"],verb:["poured","hammered","drummed","splashed"],adv:["Without warning,","All night,","Moments later,"],where:["on the roof","against the windows","onto the pavement"],sim:["like tiny stones","like a thousand drums","as cold as ice"],L:["<span>Heavy</span> rain fell.","Heavy rain <span>hammered on the roof</span>.","<span>Without warning,</span> heavy rain hammered on the roof <span>like a thousand tiny drums</span>."]},
+{b:"The cat ate.",e:"🐱",adj:["hungry","skinny","grey","starving"],verb:["gobbled","gulped down","nibbled","munched"],adv:["Greedily,","Quickly,","Happily,"],where:["a bowl of tuna","its dinner","every last crumb"],sim:["like a tiny lion","as if it had not eaten for days","as hungry as a wolf"],L:["The <span>hungry, grey</span> cat ate.","The hungry, grey cat <span>gobbled up a bowl of tuna</span>.","<span>Greedily,</span> the hungry, grey cat gobbled up the tuna <span>as if it had not eaten for days</span>."]},
+{b:"The boy saw a box.",e:"📦",adj:["mysterious","dusty","wobbly","cardboard"],verb:["spotted","noticed","discovered","stared at"],adv:["Late one afternoon,","Just then,","On his way home,"],where:["by the garden gate","under the stairs","at the end of the path"],sim:["as big as a suitcase","like a forgotten present","as light as a feather"],L:["The boy saw a <span>mysterious</span> box.","The boy <span>spotted</span> a mysterious box <span>by the garden gate</span>.","<span>Late one afternoon,</span> the boy spotted a mysterious box waiting by the gate <span>like a forgotten present</span>."]},
+{b:"The door opened.",e:"🚪",adj:["old","heavy","wooden","creaky"],verb:["creaked open","swung open","groaned","burst open"],adv:["Slowly,","Suddenly,","Without a sound,"],where:["all by itself","into the dark room","onto a secret garden"],sim:["like a sleepy giant yawning","as slow as a snail","like a mouth opening"],L:["The <span>old, wooden</span> door opened.","The old, wooden door <span>creaked open all by itself</span>.","<span>Slowly,</span> the old, wooden door creaked open all by itself, <span>like a sleepy giant yawning</span>."]},
+{b:"The wind blew.",e:"🌬️",adj:["icy","wild","angry","freezing"],verb:["howled","whistled","roared","shook the windows"],adv:["All night,","Suddenly,","Outside,"],where:["through the trees","around the house","down the chimney"],sim:["like a hungry wolf","like a ghost singing","as cold as a freezer"],L:["The <span>icy</span> wind blew.","The icy wind <span>howled through the trees</span>.","<span>All night,</span> the icy wind howled through the trees <span>like a hungry wolf</span>. <i>(personification + simile!)</i>"]}];
+function drawUpList(){$("#upList").innerHTML=UP.map((u,i)=>`<div class="pick" id="up${i}" onclick="openUp(${i})">${u.e}<br>${u.b}${(S.up||{})[i]?" ✅":""}</div>`).join("")}
+function chips(arr,id){return arr.map(w=>`<span class="chip" onclick="addW('${id}',this)">${w}</span>`).join("")}
+function addW(id,el){const t=$("#"+id);let w=el.textContent;t.value=(t.value.trim()+" "+w).trim();el.classList.add("used");speak(w)}
+function openUp(i){const u=UP[i];document.querySelectorAll("#upList .pick").forEach(x=>x.classList.remove("on"));$("#up"+i).classList.add("on");
+ $("#upBox").innerHTML=`<div class="card"><h3>Boring sentence: <span style="color:var(--red)">${u.b}</span> ${u.e}</h3>
+ <div class="lab">🎨 Adjectives (describe it)</div>${chips(u.adj,"upT")}
+ <div class="lab">💥 WOW verbs</div>${chips(u.verb,"upT")}
+ <div class="lab">🚀 Sentence openers</div>${chips(u.adv,"upT")}
+ <div class="lab">📍 Where / what</div>${chips(u.where,"upT")}
+ <div class="lab">🪞 Similes</div>${chips(u.sim,"upT")}
+ <div class="lab" style="margin-top:12px">✏️ My WOW sentence (tap words, or type)</div>
+ <textarea id="upT" placeholder="Tap the words above to build your sentence..."></textarea>
+ <button class="btn ghost" onclick="$('#upT').value='';document.querySelectorAll('#upBox .chip').forEach(c=>c.classList.remove('used'))">↺ Clear</button>
+ <button class="btn ghost" onclick="speak($('#upT').value)">🔈 Hear it</button>
+ <div class="lab" style="margin-top:12px">🪜 Compare with the 3 levels</div>
+ ${u.L.map((l,k)=>`<button class="btn ${["","gold","choc"][k]}" onclick="$('#lv${k}').classList.add('show')">Level ${k+1}</button>`).join("")}
+ ${u.L.map((l,k)=>`<div class="level" id="lv${k}">Level ${k+1}: ${l}</div>`).join("")}
+ <div class="tip">Level 1 = add an adjective · Level 2 = WOW verb + where · Level 3 = opener + simile</div>
+ <button class="btn gold" onclick="upDone(${i})">⭐ I made a WOW sentence!</button></div>`;$("#upBox").scrollIntoView({behavior:"smooth"})}
+function upDone(i){if($("#upT").value.trim().split(/\s+/).length<4){toast("✏️ Build your sentence first!");return}S.up=S.up||{};S.up[i]=$("#upT").value;star(2,"🌟 WOW sentence! +2");drawUpList()}
+
+/* ---------- SENSES ---------- */
+const SEN={
+"🏮 Grandma's attic":{see:["dusty boxes piled to the ceiling","a lantern glowing like a tiny moon","cobwebs like silver lace"],hear:["the stairs creaked","a soft humming","the rain tapping on the roof"],smell:["old dusty books","damp wood","Grandma's lavender soap"],touch:["the cold metal handle","a sticky cobweb on my face","the rough wooden beam"],feel:["my heart thumped like a drum","my legs were shaking","goosebumps ran up my arms"]},
+"📦 The parcel at the gate":{see:["a crumpled note on the lid","a brown box by the garden gate","two green eyes like shiny marbles"],hear:["a tiny scratch inside","a soft meow","leaves rustling around the gate"],smell:["wet cardboard","fresh rain on the grass","fishy tuna"],touch:["the box was heavier than it looked","silky grey fur","a warm little paw"],feel:["my fingers tingled","I held my breath","a huge smile spread across my face"]},
+"⛈️ A stormy night":{see:["lightning flashed across the sky","trees bent like old men","puddles shining like mirrors"],hear:["thunder grumbled angrily","the wind howled like a wolf","rain hammered on the window"],smell:["wet earth","smoke from a chimney","cold, fresh air"],touch:["icy raindrops on my cheeks","my soaking wet socks","the cold window glass"],feel:["I shivered","my teeth chattered","I pulled the blanket up to my nose"]},
+"🏖️ The beach":{see:["waves sparkling like diamonds","golden sand as soft as sugar","seagulls swooping"],hear:["waves whispering on the shore","seagulls squawking","children laughing"],smell:["salty sea air","sun cream","hot chips"],touch:["warm sand between my toes","a smooth, cold shell","the splash of cold water"],feel:["I felt as free as a bird","my cheeks glowed in the sun","I couldn't stop smiling"]}};
+const SL={see:["👀 See","I could see"],hear:["👂 Hear","I could hear"],smell:["👃 Smell","I could smell"],touch:["✋ Touch","I could feel"],feel:["💓 Feel inside","Inside,"]};
+let curS=null,picked={};
+function drawSenseList(){$("#senseList").innerHTML=Object.keys(SEN).map((k,i)=>`<div class="pick" id="sp${i}" onclick="openS(${i})">${k}</div>`).join("")}
+function openS(i){curS=Object.keys(SEN)[i];picked={};document.querySelectorAll("#senseList .pick").forEach(x=>x.classList.remove("on"));$("#sp"+i).classList.add("on");
+ const d=SEN[curS];$("#senseBox").innerHTML=`<div class="card"><h3>${curS}</h3>${Object.keys(SL).map(s=>`<div class="sense"><b>${SL[s][0]}</b><br>${d[s].map((w,j)=>`<span class="chip" id="c${s}${j}" onclick="pickS('${s}',${j})">${w}</span>`).join("")}</div>`).join("")}
+ <div class="lab">📝 My description</div><div class="mine" id="desc"><i class="vi">Tap one idea for each sense…</i></div>
+ <button class="btn" onclick="speak(descText())">🔈 Read it aloud</button>
+ <button class="btn gold" onclick="senseDone()">⭐ I used all 5 senses!</button>
+ <div class="tip">💡 In your story, choose the 2 best senses only. Too many makes it slow!</div></div>`}
+function pickS(s,j){document.querySelectorAll(`[id^=c${s}]`).forEach(c=>c.classList.remove("used"));$("#c"+s+j).classList.add("used");picked[s]=SEN[curS][s][j];speak(picked[s]);drawDesc()}
+function descText(){return Object.keys(SL).filter(s=>picked[s]).map(s=>{const w=picked[s];return /^(I |my |a huge|goosebumps|the stairs|thunder|lightning|trees|waves|seagulls|children|the box)/i.test(w)||s==="feel"?(s==="feel"?"Inside, "+w+".":w.charAt(0).toUpperCase()+w.slice(1)+"."):SL[s][1]+" "+w+"."}).join(" ")}
+function drawDesc(){$("#desc").innerHTML=descText()||'<i class="vi">Tap one idea for each sense…</i>'}
+function senseDone(){if(Object.keys(picked).length<5){toast("🔍 Pick all 5 senses!");return}star(2,"🕵️ Super detective! +2")}
+
+/* ---------- STORY MOUNTAIN ---------- */
+const STORIES=[["🚪","The Door That Wasn't There Yesterday"],["📦","The Parcel at the Gate"],["🏮","The Lantern in the Attic"],["✨","My own story"]];
+const STEPS=[
+{n:"1. Opening",c:"s1",q:"Who? Where? When? Start with a HOOK!",vi:"Mở bài: ai, ở đâu, khi nào",link:["Late one afternoon,","On my way home from school,","Early one frosty morning,","As soon as I woke up,"],start:["Something was waiting for me at","I had walked past this place a hundred times, but","Nobody had noticed the","It was an ordinary day until"]},
+{n:"2. Build-up",c:"s2",q:"What strange thing do you notice? Build the tension.",vi:"Diễn biến: có gì lạ, tạo hồi hộp",link:["Then,","Just then,","At first,","Moments later,"],start:["Then it moved.","I held my breath as","My fingers tingled when","A strange sound drifted out of"]},
+{n:"3. Problem",c:"s3",q:"What goes wrong or what exciting thing happens?",vi:"Cao trào: chuyện bất ngờ / nguy hiểm",link:["Suddenly,","Without warning,","All of a sudden,","However,"],start:["Without warning, dark clouds","My heart thumped like a drum as","Before I could move,","I gasped. Inside was"]},
+{n:"4. Solution",c:"s4",q:"What does the character do to fix it?",vi:"Giải quyết: nhân vật làm gì",link:["Quickly,","Luckily,","Bravely,","After a while,"],start:["Bravely, I","Without thinking, I scooped up","I remembered that","With one last push,"]},
+{n:"5. Ending",c:"s5",q:"How do you feel? What changed? Link back to the start!",vi:"Kết: cảm xúc, thay đổi, nối lại mở bài",link:["In the end,","By the time","From that day on,","Finally,"],start:["A huge smile spread across my face because","I will never forget the day","Now, whenever I walk past the gate,","“I will take care of you,” I promised."]}];
+function drawStoryList(){$("#storyList").innerHTML=STORIES.map((s,i)=>`<div class="pick ${S.story.t==i?"on":""}" onclick="pickStory(${i})">${s[0]}<br>${s[1]}</div>`).join("")}
+function pickStory(i){S.story.t=i;save();drawStoryList();drawSteps()}
+function drawSteps(){if(S.story.t==null){$("#steps").innerHTML='<div class="card vi">👆 Choose a story first.</div>';return}
+ S.story.p=S.story.p||{};$("#steps").innerHTML=`<div class="card"><b>${STORIES[S.story.t][0]} ${STORIES[S.story.t][1]}</b></div>`+STEPS.map((s,i)=>`<div class="card step ${s.c}"><h3>${s.n}</h3>${s.q} <span class="vi">(${s.vi})</span>
+ <div class="lab">🔗 Linkers</div>${s.link.map(w=>`<span class="chip" onclick="addS(${i},this)">${w}</span>`).join("")}
+ <div class="lab">✨ Sentence starters</div>${s.start.map(w=>`<span class="chip" onclick="addS(${i},this)">${w}</span>`).join("")}
+ <textarea id="st${i}" oninput="keep(${i})" placeholder="Tap a linker or starter, then finish the sentence...">${S.story.p[i]||""}</textarea></div>`).join("");drawWhole()}
+function addS(i,el){const t=$("#st"+i);t.value=(t.value.trim()+" "+el.textContent).trim()+" ";el.classList.add("used");t.focus();keep(i)}
+function keep(i){S.story.p[i]=$("#st"+i).value;save();drawWhole()}
+function wholeText(){return STEPS.map((s,i)=>(S.story.p||{})[i]||"").filter(x=>x.trim()).join("\n\n")}
+function drawWhole(){const w=wholeText();$("#whole").innerHTML=w?w.split("\n\n").map(p=>`<p>${p}</p>`).join(""):'<i class="vi">Your story appears here.</i>'}
+function checkStory(){const w=wholeText(),n=(w.match(/\b[\w'’]+\b/g)||[]).length,paras=w.split("\n\n").length;
+ const chk=[[paras>=5,"5 paragraphs"],[n>=120&&n<=180,`120–180 words (you have ${n})`],[/like|as \w+ as/i.test(w),"a simile (like / as…as)"],[/[“"]/.test(w),"speech marks “ ”"],[/\b(Suddenly|Without warning|Just then|Moments later|However|In the end|From that day on|Finally|Luckily|All of a sudden)/.test(w),"a WOW linker"],[!/\bOne day\b/i.test(w),"no 'One day…' 😉"]];
+ $("#storyCheck").innerHTML=chk.map(([ok,t])=>`<div>${ok?"✅":"⬜"} ${t}</div>`).join("");const g=chk.filter(c=>c[0]).length;if(g===6)star(5,"🏆 Story champion! +5");else toast(`${g}/6 ✅ Keep going!`)}
+
+/* ---------- LINKERS ---------- */
+const LINK=[
+["⏰ Start the story","Mở đầu",["Late one afternoon,","Early one morning,","On my way home,","Once,"]],
+["➡️ Next / time","Tiếp theo",["Then,","Next,","After that,","Moments later,","Before long,","A few minutes later,"]],
+["⚡ Surprise!","Bất ngờ",["Suddenly,","Without warning,","All of a sudden,","Just then,","Out of nowhere,"]],
+["⚖️ But… (contrast)","Ngược lại",["However,","Although","but","Even though","Instead,"]],
+["❓ Why / so","Lý do / kết quả",["because","so","As a result,","That is why"]],
+["⏳ At the same time","Cùng lúc",["As","While","When","Meanwhile,"]],
+["🙂 Lucky / brave","May mắn",["Luckily,","Bravely,","Thankfully,","Quickly,"]],
+["🏁 Ending","Kết thúc",["In the end,","Finally,","By the time","From that day on,","Ever since then,"]]];
+function drawLink(){$("#linkBox").innerHTML=LINK.map(([t,v,ws])=>`<div class="card"><h3>${t} <span class="vi">${v}</span></h3>${ws.map(w=>`<span class="chip" onclick="speak('${w}')">${w}</span>`).join("")}</div>`).join("")}
+const LQ=[["The kitten was scared. ___, it purred when Peter stroked it.",["However","Because","Finally"],0],
+["___, dark clouds swallowed the sun.",["Without warning","Because","Although"],0],
+["She climbed the stairs ___ her legs were shaking.",["although","so","finally"],0],
+["___ the rain stopped, the kitten was asleep.",["By the time","However","Suddenly"],0],
+["It was cold, ___ Peter wrapped it in a towel.",["so","although","however"],0],
+["___ I opened the lid, a soft meow drifted out.",["As","However","Finally"],0],
+["___, Peter named the kitten Stormy.",["From that day on","Without warning","Although"],0],
+["Ravi wanted to go home. ___, his curiosity was stronger.",["However","Because","Then"],0]];
+let lqi=0;
+function drawLQ(){if(lqi>=LQ.length){$("#lq").innerHTML=`<div class="big">🏆 Linker Master!</div><button class="btn" onclick="lqi=0;drawLQ()">↺ Play again</button>`;return}
+ const [q,c,a]=LQ[lqi],order=[0,1,2].sort(()=>Math.random()-.5);
+ $("#lq").innerHTML=`<div class="vi">Question ${lqi+1}/${LQ.length}</div><div class="big" style="font-size:21px;margin:8px 0">${q}</div>${order.map(k=>`<button class="btn ghost" style="width:100%;text-align:left" onclick="ansLQ(${k},${a},this)">${c[k]}</button>`).join("")}<div id="lqf"></div>`}
+function ansLQ(k,a,el){if(k===a){el.style.background="var(--mint)";el.style.color="#fff";star(1,"⭐ Correct!");speak(LQ[lqi][0].replace("___",LQ[lqi][1][a]));lqi++;setTimeout(drawLQ,1300)}else{el.style.background="#ffd9d2";$("#lqf").innerHTML='<div class="tip">💡 Read the sentence aloud with each word. Which one makes sense?</div>'}}
+
+/* ---------- TELL ---------- */
+const OBJ=["🔑","🧸","🗺️","🍪","🎈","🕯️","🐢","👑","📱","🌂","🦖","🍎","🎁","🪄","🧦","⚽","🐟","⏰"],
+PL=["at the park","in Grandma's attic","at school after dark","on a rainy beach","in a lift","on a train","in the kitchen","under the bed"],
+WHO=["Peter","Stormy the cat","a tiny dragon","a lost robot","Grandma","a brave mouse"];
+function shake(){const r=a=>a[Math.floor(Math.random()*a.length)];let o=[];while(o.length<3){const x=r(OBJ);if(!o.includes(x))o.push(x)}
+ $("#bag").textContent=o.join("");$("#bagInfo").innerHTML=`<b>Who:</b> ${r(WHO)} · <b>Where:</b> ${r(PL)}`}
+function told(){if($("#bag").textContent==="🎒"){toast("🎲 Shake the bag first!");return}star(3,"🎤 Great storyteller! +3")}
+let yesN=0;const YES=["Suddenly,","Then,","However,","Without warning,","Luckily,","Moments later,","Because of that,","Just then,","Although","Finally,","Meanwhile,","As a result,"];
+function flipCard(){yesN++;$("#flip").textContent=YES[Math.floor(Math.random()*YES.length)];$("#yesN").textContent=Math.min(yesN,10);speak($("#flip").textContent);if(yesN===10)star(3,"🙌 10 sentences! +3")}
+const REP=["How did you feel when you found the box?","What did you hear first?","Why were you scared?","What was the bravest thing you did?","What did it smell like in there?","What will you do tomorrow?","How did your body feel when it moved?","What would you say to Grandma now?"];let ri=0;
+function reporter(){$("#rep").textContent="🎙️ "+REP[ri%REP.length];speak(REP[ri%REP.length]);ri++}
+
+drawLines();drawQs();drawUpList();drawSenseList();drawStoryList();drawSteps();drawLink();drawLQ();save();
+</script>
+<a href="../" aria-label="Back to Peter's World" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #5fd3b0;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)">🏠</a>
+</body>
+</html>

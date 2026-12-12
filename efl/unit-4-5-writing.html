@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stormy's Writing Ski Trip – Unit 4 & 5</title>
+<style>
+:root{--mint:#bff0dc;--mint2:#7fd8b5;--choc:#5a3a2a;--choc2:#8a5a40;--cream:#fffaf2;--pink:#ff9ec4;--sky:#d9efff;--ok:#1f9d55;--bad:#d64545}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Chalkboard SE","Trebuchet MS",sans-serif;background:linear-gradient(#d9efff,#f4fbff 60%,#fff);color:var(--choc);font-size:18px}
+header{background:var(--choc);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:22px;margin:0;flex:1}
+.stars{background:var(--mint);color:var(--choc);border-radius:20px;padding:4px 12px;font-weight:bold}
+main{max-width:900px;margin:0 auto;padding:16px}
+.btn{border:none;border-radius:14px;padding:10px 16px;font-size:17px;font-family:inherit;cursor:pointer;background:var(--mint2);color:var(--choc);font-weight:bold;box-shadow:0 3px 0 #4aa985;margin:4px}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.btn.choc{background:var(--choc2);color:#fff;box-shadow:0 3px 0 #3b2418}
+.btn.pink{background:var(--pink);box-shadow:0 3px 0 #d0709a}
+.btn.ghost{background:#fff;box-shadow:0 3px 0 #ccc}
+.card{background:var(--cream);border:3px solid var(--mint2);border-radius:20px;padding:16px;margin:12px 0}
+.map{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.stop{background:#fff;border:3px solid var(--mint2);border-radius:20px;padding:14px;cursor:pointer;text-align:center;transition:.15s}
+.stop:hover{transform:scale(1.03);background:var(--mint)}
+.stop .ic{font-size:40px}.stop b{display:block;margin:4px 0}.stop small{color:var(--choc2)}
+.stop .done{color:var(--ok);font-weight:bold}
+textarea{width:100%;min-height:110px;font-size:18px;font-family:inherit;border:3px solid var(--mint2);border-radius:14px;padding:10px;background:#fff}
+textarea.long{min-height:320px}
+.fb{border-radius:14px;padding:10px 14px;margin:8px 0;line-height:1.5}
+.fb.good{background:#e3f7ea;border:2px solid var(--ok)}
+.fb.try{background:#fff1e6;border:2px solid #f0a050}
+.model{background:#eef7ff;border:2px dashed #5a9bd8;border-radius:14px;padding:10px 14px;margin:8px 0}
+.model h4{margin:0 0 6px}
+.vi{color:#7a6a60;font-size:15px;font-style:italic}
+.choices button{display:block;width:100%;text-align:left}
+.choices button.right{background:#9be7b8}.choices button.wrong{background:#ffb3b3}
+.word{display:inline-block;background:#fff;border:2px solid var(--mint2);border-radius:12px;padding:6px 10px;margin:4px;cursor:pointer}
+.word.on{background:var(--mint)}
+.bar{height:14px;background:#eee;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint2)}
+.mtn{display:grid;gap:8px}
+.mtn label{font-weight:bold}
+.tick{list-style:none;padding:0;margin:6px 0}.tick li{margin:3px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.timer{font-size:26px;font-weight:bold;background:var(--choc);color:#fff;border-radius:12px;padding:4px 14px}
+.hide{display:none}
+.stormy{font-size:46px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left;font-size:15px}
+.pill{display:inline-block;background:var(--mint);border-radius:10px;padding:2px 8px;margin:2px;font-size:15px}
+</style>
+</head>
+<body>
+<header>
+  <span class="stormy">🐱☁️</span>
+  <h1>Stormy's Writing Ski Trip<br><small style="font-size:14px;font-weight:normal">Unit 4 · Other people, other places &nbsp;|&nbsp; Unit 5 · The only problem is…</small></h1>
+  <span class="stars" id="starBox">⭐ 0</span>
+  <button class="btn ghost" onclick="go('home')">🏔️ Map</button>
+</header>
+<main id="app"></main>
+
+<script>
+/* ================= DATA ================= */
+const STOPS=[
+ {id:'quiz',ic:'🔎',t:'1. Unit 4 & 5 Check-up',d:'Quick quiz to remember',vi:'Ôn nhanh kiến thức'},
+ {id:'short',ic:'✏️',t:'2. Short Sentence Slope',d:'Write 1 great sentence',vi:'Viết câu ngắn đúng – hay'},
+ {id:'vocab',ic:'💎',t:'3. WOW Word Cave',d:'New words + use them',vi:'Phát triển từ mới'},
+ {id:'conn',ic:'🔗',t:'4. Connective Chairlift',d:'Join ideas together',vi:'Luyện từ nối'},
+ {id:'idea',ic:'💡',t:'5. Idea Igloo',d:'Grow a tiny idea big',vi:'Phát triển ý'},
+ {id:'poem',ic:'🎵',t:'6. Problem Poem Peak',d:'Write your own poem',vi:'Viết thơ (Unit 5)'},
+ {id:'story',ic:'⛰️',t:'7. Story Mountain',d:'5-part story',vi:'Viết truyện 5 phần (Unit 4)'},
+ {id:'long',ic:'⏱️',t:'8. Big Exam Run',d:'30-minute long writing',vi:'Viết dài như bài thi'},
+ {id:'parent',ic:'👨‍👩‍👦',t:'Parents’ corner',d:'Progress + Peter’s writing',vi:'Góc bố mẹ'}
+];
+
+const QUIZ=[
+ {q:'What is the right order of a Story Mountain?',c:['Opening → Build-up → Problem → Resolution → Ending','Problem → Opening → Ending → Build-up → Resolution','Opening → Problem → Ending → Build-up → Resolution'],a:0,tip:'Start, things build up, a problem, it gets fixed, the end. / Mở đầu → diễn biến → vấn đề → giải quyết → kết.'},
+ {q:'When should you start a NEW paragraph? (TiPToP)',c:['When Time, Place, Topic or Person changes','After every sentence','Only at the very end'],a:0,tip:'TiPToP = Time, Place, Topic, Person. / Đổi thời gian, nơi chốn, chủ đề, người nói → xuống đoạn.'},
+ {q:'Which sentence has the speech marks right?',c:['“Help me!” shouted the farmer.','Help me! “shouted the farmer.”','“Help me! shouted the farmer.'],a:0,tip:'Speech marks hug ONLY the words someone says. / Ngoặc kép chỉ ôm lời nói.'},
+ {q:'Choose the right word: I don’t ___ where my shoe is.',c:['know','now','no'],a:0,tip:'know = biết · now = bây giờ · no = không.'},
+ {q:'“The wind whispered through the trees.” This is…',c:['personification','a simile','alliteration'],a:0,tip:'The wind acts like a person (whispers). / Nhân hoá.'},
+ {q:'“Her eyes were as bright as stars.” This is…',c:['a simile','onomatopoeia','a metaphor'],a:0,tip:'Simile uses “as … as” or “like”. / So sánh.'},
+ {q:'Which word is an ADVERB?',c:['quickly','quick','quickness'],a:0,tip:'Adverbs often end in -ly and tell HOW. / Trạng từ, thường đuôi -ly.'},
+ {q:'Past tense: Yesterday the baby ___ the gourd.',c:['grabbed','grabs','grab'],a:0,tip:'Stories are told in the past: grab → grabbed. / Truyện kể dùng thì quá khứ.'},
+ {q:'Which is onomatopoeia (a sound word)?',c:['Slurp!','Slowly','Sleepy'],a:0,tip:'Words that sound like the noise: slurp, crash, bang.'},
+ {q:'In a “The only problem is…” poem, the last line usually…',c:['adds a funny twist or problem','repeats the title','lists the ingredients'],a:0,tip:'Unit 5 poems end with a surprise problem! / Dòng cuối là “vấn đề” bất ngờ.'},
+ {q:'Choose the right one: I went to the shop to ___ some bread.',c:['buy','by','bye'],a:0,tip:'buy = mua · by = bởi/cạnh · bye = tạm biệt.'},
+ {q:'Which is the best a/an? ___ enormous elephant',c:['an','a'],a:0,tip:'Before a vowel sound (a, e, i, o, u) use an.'}
+];
+
+const SHORT=[
+ {p:'Stormy is skiing down a mountain. Write ONE sentence about it.',vi:'Viết 1 câu về Stormy trượt tuyết.',m:'Stormy zoomed down the snowy mountain, laughing loudly.'},
+ {p:'Abunuwasi wants to sell his house. Write ONE sentence about him.',vi:'Viết 1 câu về Abunuwasi muốn bán nhà.',m:'Clever Abunuwasi smiled slyly as he sold his house but kept one wooden peg.'},
+ {p:'The Brave Baby was crying. Write ONE sentence using a WOW verb instead of “cried”.',vi:'Dùng động từ hay thay cho “cried”.',m:'The tiny baby wailed and kicked his little feet angrily.'},
+ {p:'Write ONE sentence about eating noodles that has a sound word.',vi:'Có 1 từ tượng thanh (slurp, munch…).',m:'Slurp! I gobbled my spicy noodles in ten seconds.'},
+ {p:'Write ONE sentence about Paris with a simile (like… / as… as…).',vi:'Có phép so sánh.',m:'The Eiffel Tower sparkled like a giant golden candle in the dark sky.'}
+];
+
+const VOCAB=[
+ {w:'whispered',vi:'thì thầm',type:'verb',ex:'“Shh,” whispered the farmer.',boring:'said'},
+ {w:'shouted',vi:'hét lên',type:'verb',ex:'The chief shouted at the crowd.',boring:'said'},
+ {w:'enormous',vi:'khổng lồ',type:'adjective',ex:'An enormous elephant blocked the road.',boring:'big'},
+ {w:'tiny',vi:'tí hon',type:'adjective',ex:'The tiny baby sat in the tent.',boring:'small'},
+ {w:'furious',vi:'giận dữ',type:'adjective',ex:'The furious chief stamped his feet.',boring:'angry'},
+ {w:'delighted',vi:'vui sướng',type:'adjective',ex:'Peter was delighted with his ice cream.',boring:'happy'},
+ {w:'clever',vi:'thông minh, lanh lợi',type:'adjective',ex:'The clever farmer tricked the king.',boring:'smart'},
+ {w:'dashed',vi:'lao nhanh',type:'verb',ex:'Stormy dashed across the ice.',boring:'ran'},
+ {w:'peered',vi:'nhìn chăm chú',type:'verb',ex:'He peered under the bed.',boring:'looked'},
+ {w:'trembled',vi:'run rẩy',type:'verb',ex:'Her hands trembled in the cold.',boring:'shook'},
+ {w:'suddenly',vi:'bỗng nhiên',type:'adverb',ex:'Suddenly, the lights went out.',boring:'then'},
+ {w:'gently',vi:'nhẹ nhàng',type:'adverb',ex:'Mum gently lifted the baby.',boring:'softly'},
+ {w:'village',vi:'ngôi làng',type:'noun',ex:'The village was next to a river.',boring:'place'},
+ {w:'gourd',vi:'quả bầu khô',type:'noun',ex:'The baby played with a gourd.',boring:'thing'},
+ {w:'delicious',vi:'ngon tuyệt',type:'adjective',ex:'The noodles were delicious.',boring:'nice'}
+];
+
+const CONN={
+ add:['and','also','as well as','in addition','furthermore'],
+ time:['first','firstly','next','then','after that','later','meanwhile','finally','eventually','suddenly','soon','when','while','before','after'],
+ cause:['because','so','as a result','therefore','since'],
+ contrast:['but','however','although','even though','yet','on the other hand']
+};
+const CONN_GAPS=[
+ {s:'Stormy wanted to ski, ___ it was too windy.',c:['but','because','so'],a:0,tip:'Opposite ideas → but / however.'},
+ {s:'The farmer was hungry ___ he had not eaten all day.',c:['because','but','although'],a:0,tip:'Reason → because.'},
+ {s:'___, the baby fell asleep. (at the very end)',c:['Finally','However','Because'],a:0,tip:'End of a story → Finally / In the end.'},
+ {s:'It started to snow. ___, we built a snowman.',c:['As a result','However','Although'],a:0,tip:'Result of the snow → As a result / So.'},
+ {s:'Peter loves ice cream. ___, he does not like the cold.',c:['However','Because','Firstly'],a:0,tip:'However = nhưng (ý ngược lại). Not for adding ideas!'},
+ {s:'___ the bell rang, everyone ran outside.',c:['When','But','So'],a:0,tip:'Time → When / As soon as.'},
+ {s:'I packed my skis. I ___ packed my hat.',c:['also','however','because'],a:0,tip:'Adding an idea → also / and.'}
+];
+const CONN_JOIN=[
+ {a:'The chief was furious.',b:'Nobody had brought him a present.',types:['cause'],m:'The chief was furious because nobody had brought him a present.'},
+ {a:'Abunuwasi sold his house.',b:'He kept one peg.',types:['contrast'],m:'Abunuwasi sold his house, but he kept one peg.'},
+ {a:'The baby cried.',b:'The warriors ran away.',types:['cause','time'],m:'The baby cried so loudly that the warriors ran away. / When the baby cried, the warriors ran away.'},
+ {a:'It was freezing at the North Pole.',b:'Stormy wore three scarves.',types:['cause'],m:'It was freezing at the North Pole, so Stormy wore three scarves.'},
+ {a:'Peter visited the Eiffel Tower.',b:'He ate a crêpe.',types:['time','add'],m:'Peter visited the Eiffel Tower, and then he ate a crêpe.'}
+];
+
+const IDEAS=[
+ {s:'The cat ran.',vi:'Con mèo chạy.',m:'At midnight, the fluffy white cat ran quickly across the icy village because a huge polar bear was chasing her.'},
+ {s:'The boy ate.',vi:'Cậu bé ăn.',m:'Hungry Peter slurped his steaming noodles noisily in the kitchen because he had skied all morning.'},
+ {s:'The farmer walked.',vi:'Người nông dân đi bộ.',m:'Early one morning, the clever farmer walked slowly to the market with his heavy sack of grain.'},
+ {s:'The baby laughed.',vi:'Em bé cười.',m:'In the warm tent, the tiny baby laughed happily when his mother tickled his toes.'}
+];
+const WEB_TOPICS=[
+ {t:'A trip to the North Pole',m:['What I saw: glittering icebergs, polar bears, the green Northern Lights.','What I did: skied down a snowy hill and built an igloo.','How I felt: excited at first, then freezing, then proud.']},
+ {t:'My favourite ice cream shop',m:['What it looks like: mint walls, a chocolate-brown counter.','What you can eat: mint choc chip, strawberry swirl, cookie crunch.','Why I love it: the owner gives me an extra scoop!']},
+ {t:'A clever character (like the Clever Farmer)',m:['Who: a small farmer from a village in Eritrea.','Problem: the king wanted to trick him.','How he was clever: he answered the king with a smarter question.']}
+];
+
+const POEM_MODEL=`Ice Cream Dream
+Mint choc chip,
+cold and creamy,
+lick, lick, LICK!
+As tall as a snowman,
+it wobbles in the sun.
+Faster, faster, FASTER!
+The only problem is…
+SPLAT!
+It’s on my shoe.`;
+
+const STORY_PROMPTS=[
+ {t:'Stormy and the Lost Gourd',vi:'Stormy đi lạc đến một ngôi làng ở Kenya và giúp tìm quả bầu bị mất.'},
+ {t:'The Noise Under the Bed (new ending)',vi:'Viết lại truyện, có đoạn kết mới.'},
+ {t:'The Clever Little One',vi:'Một nhân vật nhỏ bé đánh bại một kẻ to lớn nhờ thông minh.'}
+];
+const MTN=[
+ {k:'open',l:'1. Opening',h:'Who? Where? When? Describe the setting with 2 senses.',vi:'Ai? Ở đâu? Khi nào? Tả bối cảnh.',m:'Long ago, in a dusty village in Kenya, there lived a curious cloud cat called Stormy. The sun was blazing and the air smelled of sweet mangoes.'},
+ {k:'build',l:'2. Build-up',h:'What does the character want or do?',vi:'Nhân vật muốn gì, làm gì?',m:'Every morning, Stormy helped Mama Zawadi carry water. One day, she asked him to look after her precious golden gourd.'},
+ {k:'prob',l:'3. Problem',h:'What goes wrong? Use speech “ ”.',vi:'Chuyện gì xảy ra? Có lời thoại.',m:'Suddenly, a cheeky monkey snatched the gourd and dashed into the forest. “Come back!” shouted Stormy, trembling with fear.'},
+ {k:'res',l:'4. Resolution',h:'How is the problem fixed? Be clever!',vi:'Giải quyết thế nào?',m:'Stormy had a clever idea. He floated up into the sky and made it rain. The monkey hated getting wet, so it dropped the gourd and ran away.'},
+ {k:'end',l:'5. Ending',h:'How do characters feel? What did they learn?',vi:'Kết thúc, cảm xúc, bài học.',m:'Mama Zawadi hugged Stormy tightly. “You are small, but you are very clever,” she whispered. From that day on, Stormy was the hero of the village.'}
+];
+
+const EXAMS=[
+ {t:'The New Kid',p:'Write the story of a child who arrives at a new school in a different country. What happens on the first day?',type:'Fiction'},
+ {t:'The Clever Little One',p:'Write a story where a small character tricks a big, bossy character.',type:'Fiction'},
+ {t:'My Ski Trip Diary',p:'Write a diary entry about one exciting day on a ski trip. Remember: Dear Diary, past tense, feelings.',type:'Non-fiction (diary)'},
+ {t:'A Day in Paris',p:'Write a recount of a day visiting Paris with your family.',type:'Non-fiction (recount)'}
+];
+const EXAM_MODEL=`Dear Diary,
+
+Today was the most exciting day of my whole holiday! Early this morning, we drove up a winding road to the top of the mountain. The snow sparkled like millions of tiny diamonds.
+
+First, my instructor, Anna, taught me how to stop. “Make a pizza shape with your skis!” she called. I tried really hard, but I wobbled and fell into a soft pile of snow. Everyone laughed, and so did I.
+
+After lunch, I felt braver. I zoomed down the blue slope as fast as a rocket. Suddenly, a little boy slipped in front of me. I turned sharply and missed him just in time. My heart was pounding!
+
+In the evening, we drank hot chocolate by the fire. My legs were exhausted, but I was proud of myself.
+
+I can’t wait to ski again tomorrow!
+Peter`;
+
+/* ================= STORAGE ================= */
+const KEY='peter_u45_ski';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
+S.stars=S.stars||0;S.done=S.done||{};S.log=S.log||[];S.work=S.work||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}document.getElementById('starBox').textContent='⭐ '+S.stars;}
+function star(n,where){S.stars+=n;S.done[where]=(S.done[where]||0)+1;save();}
+function logSkill(skill,ok){S.log.push({skill,ok,d:new Date().toISOString().slice(0,10)});save();}
+function keepWork(kind,text){S.work.unshift({kind,text,d:new Date().toLocaleString('en-GB')});S.work=S.work.slice(0,40);save();}
+
+/* ================= HELPERS ================= */
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u);}catch(e){}}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);}
+const words=t=>(t.match(/[A-Za-z’']+/g)||[]);
+const sentences=t=>t.replace(/\n+/g,' ').split(/(?<=[.!?…])\s+|(?<=[.!?…]”)\s+/).map(s=>s.trim()).filter(Boolean);
+const outsideQuotes=t=>t.replace(/[“"][^”"]*[”"]/g,' ');
+const WOW=['enormous','tiny','furious','delighted','clever','whispered','shouted','dashed','peered','trembled','gently','suddenly','sparkled','glittering','blazing','zoomed','gobbled','wailed','snatched','exhausted','terrified','curious','gigantic','freezing','steaming','delicious','precious','cheeky','brave','ancient','gloomy','bright','gleaming','crept','screamed','giggled','grumbled','muttered','raced','tumbled','soared','silently','slowly','quickly','bravely','proud','nervous','excited','frightened','amazing','magnificent','howled','roared','shimmering','fluffy','icy','snowy','dusty','sly','slyly'];
+const SOUNDS=['slurp','splash','splat','bang','crash','boom','pop','crunch','munch','whoosh','buzz','sizzle','drip','thud','zoom','swoosh','crack','squelch','tick','tock','ding','woof','meow','roar','hiss','achoo','yum','glug','gulp','plop','bump','creak'];
+const PRESENT=['go','goes','run','runs','see','sees','say','says','come','comes','take','takes','find','finds','open','opens','try','tries','look','looks','walk','walks','eat','eats','want','wants','get','gets','give','gives','make','makes','has','is','are','think','thinks','feel','feels'];
+const ALL_CONN=[].concat(...Object.values(CONN));
+function findConn(t){const low=' '+t.toLowerCase().replace(/[^a-z\s]/g,' ')+' ';return ALL_CONN.filter(c=>low.includes(' '+c+' '));}
+function findWow(t){const ws=words(t.toLowerCase());return [...new Set(ws.filter(w=>WOW.includes(w)||(w.length>5&&/ly$/.test(w))))];}
+function findSounds(t){const ws=words(t.toLowerCase());return [...new Set(ws.filter(w=>SOUNDS.includes(w.replace(/(.)\1+/g,'$1'))||SOUNDS.includes(w)))];}
+function simile(t){return /\blike an? \w+|\bas \w+ as\b/i.test(t);}
+
+/* Common checks → list of {ok,en,vi} */
+function basicChecks(t,{past=false}={}){
+ const out=[];const ss=sentences(t);
+ const badCap=ss.filter(s=>/^[“"]?[a-z]/.test(s));
+ out.push(badCap.length?{ok:false,en:'Start every sentence with a CAPITAL letter: “'+esc(badCap[0].slice(0,30))+'…”',vi:'Viết hoa chữ cái đầu câu.'}:{ok:true,en:'Capital letters at the start ✔',vi:'Viết hoa đầu câu đúng.'});
+ const endOk=/[.!?”…]\s*$/.test(t.trim());
+ out.push(endOk?{ok:true,en:'Full stop / ! / ? at the end ✔',vi:'Có dấu kết câu.'}:{ok:false,en:'Finish with a full stop . ! or ?',vi:'Thiếu dấu chấm cuối câu.'});
+ if(/(^|\s)i(\s|’|')/.test(t))out.push({ok:false,en:'“I” is always a capital letter.',vi:'Chữ “I” (tôi) luôn viết hoa.'});
+ const aan=t.match(/\ba\s+[aeiouAEIOU]\w*/g);if(aan)out.push({ok:false,en:'Use “an” before a vowel: “'+aan[0].replace(/^a/,'an')+'”',vi:'Trước nguyên âm dùng “an”.'});
+ if(/\b(don’t|don't|do not|didn’t|didn't)\s+now\b/i.test(t)||/\bnow where\b/i.test(t))out.push({ok:false,en:'know (biết) – not now (bây giờ).',vi:'Nhầm know/now.'});
+ if(/\bfastly\b/i.test(t))out.push({ok:false,en:'“fastly” is not a word → “fast”.',vi:'Không có từ fastly.'});
+ if(past){const pres=[...new Set(words(outsideQuotes(t).toLowerCase()).filter(w=>PRESENT.includes(w)))];
+  out.push(pres.length?{ok:false,en:'Stories are in the PAST. Check: <b>'+pres.slice(0,5).join(', ')+'</b>',vi:'Kiểm tra thì quá khứ (go→went, see→saw, is→was…). Lời thoại trong “ ” thì được.'}:{ok:true,en:'Past tense looks good ✔',vi:'Thì quá khứ ổn.'});}
+ return out;
+}
+function showChecks(list,box){
+ const good=list.filter(x=>x.ok).length,all=list.length;const happy=good===all;
+ box.innerHTML=`<div class="fb ${happy?'good':'try'}"><b>${happy?'🎉 Super! Stormy is proud!':'💪 Nearly! Fix the orange things.'}</b> (${good}/${all})<ul class="tick">${list.map(x=>`<li>${x.ok?'✅':'🟠'} ${x.en} <span class="vi">${x.vi}</span></li>`).join('')}</ul></div>`;
+ return happy;
+}
+function modelBox(txt,title='📗 Model answer / Bài mẫu'){return `<div class="model"><h4>${title}</h4><div style="white-space:pre-wrap">${esc(txt)}</div><button class="btn ghost" onclick="say(this.previousElementSibling.textContent)">🔊 Listen</button></div>`;}
+
+/* ================= ROUTER ================= */
+function go(id){window.scrollTo(0,0);({home,quiz,short,vocab,conn,idea,poem,story,long,parent}[id])();}
+function home(){
+ $('app').innerHTML=`<div class="card"><div class="row"><span class="stormy">⛷️</span><div><b>Hi Peter! Stormy is going skiing down Writing Mountain.</b><br>Finish each stop to win stars ⭐. Go in order: short → long!<div class="vi">Con đi lần lượt từ trạm 1 đến 8: từ câu ngắn đến bài viết dài.</div></div></div></div>
+ <div class="map">${STOPS.map(s=>`<div class="stop" onclick="go('${s.id}')"><div class="ic">${s.ic}</div><b>${s.t}</b><small>${s.d}</small><div class="vi">${s.vi}</div>${S.done[s.id]?`<div class="done">✔ done ×${S.done[s.id]}</div>`:''}</div>`).join('')}</div>`;
+}
+function head(id){const s=STOPS.find(x=>x.id===id);return `<h2>${s.ic} ${s.t}</h2><div class="vi">${s.vi}</div>`;}
+
+/* ---------- 1 QUIZ ---------- */
+function quiz(){let qs=shuffle(QUIZ).slice(0,10),i=0,score=0;
+ function show(){if(i>=qs.length){star(score>=8?3:score>=5?2:1,'quiz');$('app').innerHTML=head('quiz')+`<div class="card"><h3>🏁 You got ${score}/${qs.length}!</h3><button class="btn" onclick="go('quiz')">Again</button><button class="btn choc" onclick="go('short')">Next stop ✏️</button></div>`;return;}
+  const q=qs[i];$('app').innerHTML=head('quiz')+`<div class="card"><div class="bar"><i style="width:${i/qs.length*100}%"></i></div><h3>${q.q}</h3><div class="choices">${q.c.map((c,k)=>`<button class="btn ghost" data-k="${k}">${c}</button>`).join('')}</div><div id="qf"></div></div>`;
+  let first=true;document.querySelectorAll('.choices button').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;if(k===q.a){b.classList.add('right');if(first)score++;logSkill('quiz',first);$('qf').innerHTML=`<div class="fb good">✅ ${q.tip}</div><button class="btn choc" id="nx">Next ➜</button>`;$('nx').onclick=()=>{i++;show();};}else{b.classList.add('wrong');if(first)logSkill('quiz',false);first=false;$('qf').innerHTML=`<div class="fb try">🟠 Try again! ${q.tip}</div>`;}});
+ }show();}
+
+/* ---------- 2 SHORT ---------- */
+function short(){let i=0;
+ function show(){const p=SHORT[i];$('app').innerHTML=head('short')+`<div class="card"><p class="pill">Task ${i+1}/${SHORT.length}</p><h3>${p.p}</h3><div class="vi">${p.vi}</div>
+ <p>✨ Recipe: <span class="pill">Capital</span><span class="pill">WHO</span><span class="pill">WOW verb</span><span class="pill">WHERE / HOW</span><span class="pill">.</span></p>
+ <textarea id="tx" placeholder="Write here…"></textarea><button class="btn" id="ck">✅ Check</button><div id="fb"></div></div>`;
+  $('ck').onclick=()=>{const t=$('tx').value.trim();if(!t)return;const L=basicChecks(t,{past:i!==4});const n=words(t).length;
+   L.push(n>=7?{ok:true,en:`${n} words – nice and full ✔`,vi:'Câu đủ ý.'}:{ok:false,en:`Only ${n} words. Add WHERE or HOW (7+ words).`,vi:'Thêm ở đâu / thế nào cho câu dài hơn.'});
+   const w=findWow(t);L.push(w.length?{ok:true,en:'WOW word: '+w.join(', ')+' ✔',vi:'Có từ hay.'}:{ok:false,en:'Add a WOW word (e.g. dashed, enormous, gently).',vi:'Thêm 1 từ hay.'});
+   if(i===3)L.push(findSounds(t).length?{ok:true,en:'Sound word ✔',vi:'Có từ tượng thanh.'}:{ok:false,en:'Add a sound word: Slurp! Munch!',vi:'Thêm từ tượng thanh.'});
+   if(i===4)L.push(simile(t)?{ok:true,en:'Simile ✔',vi:'Có so sánh.'}:{ok:false,en:'Add “like a…” or “as … as a …”.',vi:'Thêm phép so sánh.'});
+   const ok=showChecks(L,$('fb'));logSkill('short',ok);keepWork('Short sentence',t);
+   $('fb').innerHTML+=modelBox(p.m)+`<button class="btn choc" id="nx">${i<SHORT.length-1?'Next ➜':'Finish 🏁'}</button>`;
+   $('nx').onclick=()=>{if(ok)star(1,'short');i++;if(i<SHORT.length)show();else go('home');};};}show();}
+
+/* ---------- 3 VOCAB ---------- */
+function vocab(){
+ $('app').innerHTML=head('vocab')+`<div class="card"><h3>👆 Tap a word to hear it and learn it</h3><div id="wl">${VOCAB.map((v,k)=>`<span class="word" data-k="${k}">${v.w}</span>`).join('')}</div><div id="wd"></div></div>
+ <div class="card"><h3>🎮 Game: Upgrade the boring word!</h3><div class="vi">Thay từ nhàm chán bằng từ hay.</div><div id="ug"></div></div>
+ <div class="card"><h3>✍️ Use it! Write a sentence with the word</h3><div id="use"></div></div>`;
+ document.querySelectorAll('#wl .word').forEach(e=>e.onclick=()=>{const v=VOCAB[+e.dataset.k];e.classList.add('on');say(v.w+'. '+v.ex);$('wd').innerHTML=`<div class="fb good"><b style="font-size:24px">${v.w}</b> <span class="pill">${v.type}</span> = <b>${v.vi}</b><br>📖 ${v.ex}<br>🙅 boring word: <s>${v.boring}</s></div>`;});
+ let ui=0,ug=shuffle(VOCAB.slice()).slice(0,6),sc=0;
+ function up(){if(ui>=ug.length){$('ug').innerHTML=`<div class="fb good">🏁 ${sc}/${ug.length} upgrades!</div>`;star(sc>=5?2:1,'vocab');return;}
+  const v=ug[ui];const opts=shuffle([v.w,...shuffle(VOCAB.filter(x=>x.type!==v.type)).slice(0,2).map(x=>x.w)]);
+  const sent=v.ex.replace(new RegExp(v.w,'i'),`<u>${v.boring}</u>`);
+  $('ug').innerHTML=`<p>${sent}</p><div class="row">${opts.map(o=>`<button class="btn ghost">${o}</button>`).join('')}</div><div id="uf"></div>`;
+  let first=true;$('ug').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.textContent===v.w){b.style.background='#9be7b8';if(first)sc++;logSkill('vocab',first);$('uf').innerHTML=`<div class="fb good">✅ ${v.boring} → <b>${v.w}</b> (${v.vi})</div>`;setTimeout(()=>{ui++;up();},1300);}else{first=false;b.style.background='#ffb3b3';$('uf').innerHTML=`<div class="fb try">🟠 That is a ${VOCAB.find(x=>x.w===b.textContent).type}. We need a ${v.type}!</div>`;}});}
+ up();
+ let k=0;const pick=shuffle(VOCAB.slice()).slice(0,4);
+ function use(){if(k>=pick.length){$('use').innerHTML='<div class="fb good">🏁 Great word user!</div>';return;}const v=pick[k];
+  $('use').innerHTML=`<p>Word ${k+1}/4: <b style="font-size:22px">${v.w}</b> (${v.vi}) <button class="btn ghost" onclick="say('${v.w}')">🔊</button></p><textarea id="ut" placeholder="My sentence with ${v.w}…"></textarea><button class="btn" id="uc">✅ Check</button><div id="uff"></div>`;
+  $('uc').onclick=()=>{const t=$('ut').value.trim();if(!t)return;const L=basicChecks(t);
+   L.unshift(new RegExp('\\b'+v.w+'\\b','i').test(t)?{ok:true,en:`You used “${v.w}” ✔`,vi:'Đã dùng từ mới.'}:{ok:false,en:`Use the word “${v.w}” (spell it exactly).`,vi:'Chưa có từ mới / sai chính tả.'});
+   L.push(words(t).length>=6?{ok:true,en:'Long enough ✔',vi:'Đủ dài.'}:{ok:false,en:'Make it 6+ words.',vi:'Viết dài hơn.'});
+   const ok=showChecks(L,$('uff'));logSkill('vocab-use',ok);keepWork('New word: '+v.w,t);if(ok)star(1,'vocab');
+   $('uff').innerHTML+=modelBox(v.ex)+`<button class="btn choc" id="un">Next word ➜</button>`;$('un').onclick=()=>{k++;use();};};}
+ use();}
+
+/* ---------- 4 CONNECTIVES ---------- */
+function conn(){
+ $('app').innerHTML=head('conn')+`<div class="card"><h3>🧰 Connective toolbox</h3>
+ <p>➕ <b>Adding</b>: ${CONN.add.join(', ')}</p><p>⏰ <b>Time</b>: ${CONN.time.slice(0,10).join(', ')}</p><p>🤔 <b>Because / result</b>: ${CONN.cause.join(', ')}</p><p>↔️ <b>Opposite</b>: ${CONN.contrast.join(', ')}</p>
+ <div class="vi">Nhớ: however / but chỉ dùng khi 2 ý NGƯỢC nhau. Thêm ý thì dùng and / also.</div></div>
+ <div class="card"><h3>🚡 Part A: Fill the gap</h3><div id="ga"></div></div>
+ <div class="card"><h3>🔗 Part B: Join two sentences into ONE</h3><div id="jb"></div></div>`;
+ let i=0,sc=0;function gap(){if(i>=CONN_GAPS.length){$('ga').innerHTML=`<div class="fb good">🏁 ${sc}/${CONN_GAPS.length}</div>`;star(sc>=6?2:1,'conn');return;}const g=CONN_GAPS[i];
+  $('ga').innerHTML=`<p style="font-size:20px">${g.s.replace('___','<b>_____</b>')}</p><div class="row">${shuffle(g.c).map(c=>`<button class="btn ghost">${c}</button>`).join('')}</div><div id="gf"></div>`;let first=true;
+  $('ga').querySelectorAll('button').forEach(b=>b.onclick=()=>{if(b.textContent===g.c[g.a]){b.style.background='#9be7b8';if(first)sc++;logSkill('connective',first);$('gf').innerHTML=`<div class="fb good">✅ ${g.tip}</div>`;setTimeout(()=>{i++;gap();},1300);}else{first=false;b.style.background='#ffb3b3';$('gf').innerHTML=`<div class="fb try">🟠 ${g.tip}</div>`;}});}
+ gap();
+ let j=0;function join(){if(j>=CONN_JOIN.length){$('jb').innerHTML='<div class="fb good">🏁 Chairlift complete!</div>';return;}const q=CONN_JOIN[j];
+  $('jb').innerHTML=`<p>${j+1}/${CONN_JOIN.length}</p><p>🅰️ ${q.a}<br>🅱️ ${q.b}</p><textarea id="jt" placeholder="Write ONE sentence…"></textarea><button class="btn" id="jc">✅ Check</button><div id="jf"></div>`;
+  $('jc').onclick=()=>{const t=$('jt').value.trim();if(!t)return;const L=basicChecks(t);const c=findConn(t);
+   const good=q.types.some(ty=>CONN[ty].some(x=>c.includes(x)));
+   L.unshift(c.length?(good?{ok:true,en:'Connective: <b>'+c.join(', ')+'</b> – great choice ✔',vi:'Từ nối phù hợp.'}:{ok:false,en:'You used <b>'+c.join(', ')+'</b>. Is that the right kind? Try: '+q.types.map(ty=>CONN[ty].slice(0,3).join('/')).join(' or '),vi:'Từ nối chưa hợp nghĩa.'}):{ok:false,en:'Add a connective to join them.',vi:'Chưa có từ nối.'});
+   L.push((t.match(/[.!?]/g)||[]).length<=1?{ok:true,en:'Just ONE sentence ✔',vi:'Đã gộp thành 1 câu.'}:{ok:false,en:'Make it ONE sentence (only one full stop).',vi:'Chỉ 1 dấu chấm.'});
+   const ok=showChecks(L,$('jf'));logSkill('connective-write',ok);keepWork('Join sentences',t);if(ok)star(1,'conn');
+   $('jf').innerHTML+=modelBox(q.m)+`<button class="btn choc" id="jn">Next ➜</button>`;$('jn').onclick=()=>{j++;join();};};}
+ join();}
+
+/* ---------- 5 IDEAS ---------- */
+function idea(){
+ $('app').innerHTML=head('idea')+`<div class="card"><h3>🌱 Part A: Grow the sentence</h3><p>Add <span class="pill">WHO (describe)</span><span class="pill">WHERE</span><span class="pill">WHEN</span><span class="pill">HOW (-ly)</span><span class="pill">WHY (because)</span></p><div class="vi">Thêm thông tin để câu ngắn thành câu dài, giàu ý.</div><div id="ga"></div></div>
+ <div class="card"><h3>🕸️ Part B: Idea web → paragraph</h3><div class="vi">Viết 3 ý, mỗi ý có 1 chi tiết. Đây là cách lên dàn ý trước khi viết dài.</div><div id="wb"></div></div>`;
+ let i=0;function grow(){if(i>=IDEAS.length){$('ga').innerHTML='<div class="fb good">🏁 Your sentences are huge now!</div>';return;}const q=IDEAS[i];
+  $('ga').innerHTML=`<p style="font-size:24px">🌰 <b>${q.s}</b> <span class="vi">${q.vi}</span></p><textarea id="gt" placeholder="Make it BIG…"></textarea><button class="btn" id="gc">✅ Check</button><div id="gf"></div>`;
+  $('gc').onclick=()=>{const t=$('gt').value.trim();if(!t)return;const L=basicChecks(t,{past:true});const low=t.toLowerCase();
+   const parts=[['WHERE',/\b(in|on|at|across|under|through|into|near|beside|behind|over|to) the\b/],['WHEN',/\b(yesterday|morning|night|midnight|evening|one day|last|after|before|when|once|long ago|today|suddenly)\b/],['HOW',/\b\w{3,}ly\b/],['WHY',/\b(because|so|as)\b/],['DESCRIBE',new RegExp('\\b('+WOW.join('|')+'|\\w+y)\\b')]];
+   const got=parts.filter(p=>p[1].test(low)).map(p=>p[0]);
+   L.unshift(got.length>=3?{ok:true,en:'You added: '+got.join(', ')+' ✔',vi:'Đã thêm đủ ý.'}:{ok:false,en:'You added: '+(got.join(', ')||'nothing yet')+'. Add 3 or more (where, when, how, why…).',vi:'Thêm ít nhất 3 loại thông tin.'});
+   L.push(words(t).length>=12?{ok:true,en:words(t).length+' words ✔',vi:'Câu đã dài.'}:{ok:false,en:'Aim for 12+ words.',vi:'Viết dài hơn.'});
+   const ok=showChecks(L,$('gf'));logSkill('idea-grow',ok);keepWork('Grow: '+q.s,t);if(ok)star(1,'idea');
+   $('gf').innerHTML+=modelBox(q.m)+`<button class="btn choc" id="gn">Next ➜</button>`;$('gn').onclick=()=>{i++;grow();};};}
+ grow();
+ let w=0;function web(){const q=WEB_TOPICS[w%WEB_TOPICS.length];
+  $('wb').innerHTML=`<p style="font-size:20px">🎯 Topic: <b>${q.t}</b> <button class="btn ghost" id="wn">🔄 Other topic</button></p>
+  ${[1,2,3].map(n=>`<label>Idea ${n} + detail:</label><textarea id="w${n}" style="min-height:60px"></textarea>`).join('')}
+  <label>Now join your 3 ideas into ONE paragraph (use connectives!):</label><textarea id="wp"></textarea><button class="btn" id="wc">✅ Check</button><div id="wf"></div>`;
+  $('wn').onclick=()=>{w++;web();};
+  $('wc').onclick=()=>{const ideas=[1,2,3].map(n=>$('w'+n).value.trim());const p=$('wp').value.trim();const L=[];
+   const full=ideas.filter(x=>words(x).length>=5).length;L.push(full===3?{ok:true,en:'3 ideas with details ✔',vi:'Đủ 3 ý có chi tiết.'}:{ok:false,en:`${full}/3 ideas have a detail (5+ words each).`,vi:'Mỗi ý cần thêm chi tiết.'});
+   if(p){L.push(...basicChecks(p));const c=findConn(p);L.push(c.length>=2?{ok:true,en:'Connectives: '+c.join(', ')+' ✔',vi:'Có từ nối.'}:{ok:false,en:'Use 2+ connectives (first, also, because, finally…).',vi:'Dùng ít nhất 2 từ nối.'});L.push(sentences(p).length>=4?{ok:true,en:sentences(p).length+' sentences ✔',vi:'Đoạn đủ câu.'}:{ok:false,en:'Write 4+ sentences in the paragraph.',vi:'Đoạn văn cần 4 câu trở lên.'});}
+   else L.push({ok:false,en:'Write the paragraph too!',vi:'Viết thêm đoạn văn.'});
+   const ok=showChecks(L,$('wf'));logSkill('idea-web',ok);keepWork('Idea web: '+q.t,ideas.join('\n')+'\n\n'+p);if(ok)star(2,'idea');
+   $('wf').innerHTML+=modelBox(q.m.join('\n'),'📗 Model ideas / Ý mẫu');};}
+ web();}
+
+/* ---------- 6 POEM ---------- */
+function poem(){
+ $('app').innerHTML=head('poem')+`<div class="card"><h3>🍦 Write a “The only problem is…” poem</h3><div class="vi">Chủ đề gợi ý: kem, mì, trượt tuyết, mèo, tuyết… Mỗi dòng 1 ý ngắn. Dòng cuối là “vấn đề” bất ngờ, buồn cười.</div>
+ <p>🎯 Poem clues: <span class="pill">title</span><span class="pill">6+ short lines</span><span class="pill">sound word</span><span class="pill">simile</span><span class="pill">repeat words</span><span class="pill">1-word line</span><span class="pill">The only problem is…</span></p>
+ <p>💡 Starters: <i>I love… · It’s as… as… · Faster, faster… · The only problem is…</i></p>
+ <textarea class="long" id="pt" placeholder="Title&#10;line 1&#10;line 2…"></textarea><button class="btn" id="pc">✅ Check my poem</button><button class="btn ghost" onclick="say($('pt').value)">🔊 Read it to me</button><div id="pf"></div></div>`;
+ $('pc').onclick=()=>{const t=$('pt').value.trim();if(!t)return;const lines=t.split('\n').map(x=>x.trim()).filter(Boolean);const L=[];
+  L.push(lines.length>=7?{ok:true,en:lines.length+' lines (title + poem) ✔',vi:'Đủ dòng.'}:{ok:false,en:'Write a title + at least 6 lines.',vi:'Cần tiêu đề + ít nhất 6 dòng.'});
+  const longL=lines.filter(l=>words(l).length>8);L.push(longL.length?{ok:false,en:'Some lines are long. Cut the “glue” (and then, so, because): “'+esc(longL[0])+'”',vi:'Cắt từ thừa, mỗi dòng 1 ý.'}:{ok:true,en:'Short, snappy lines ✔',vi:'Dòng ngắn gọn.'});
+  L.push(findSounds(t).length?{ok:true,en:'Sound word: '+findSounds(t).join(', ')+' ✔',vi:'Có từ tượng thanh.'}:{ok:false,en:'Add a sound word (Slurp! Splat! Whoosh!)',vi:'Thêm từ tượng thanh.'});
+  L.push(simile(t)?{ok:true,en:'Simile ✔',vi:'Có so sánh.'}:{ok:false,en:'Add a simile: “as cold as…” / “like a…”',vi:'Thêm so sánh.'});
+  const ws=words(t.toLowerCase()).filter(w=>w.length>3);const rep=ws.find((w,k)=>ws.indexOf(w)!==k);L.push(rep?{ok:true,en:'Repetition (“'+rep+'”) ✔',vi:'Có điệp từ.'}:{ok:false,en:'Repeat a word for rhythm: “faster, faster, FASTER!”',vi:'Thêm điệp từ.'});
+  L.push(lines.some(l=>words(l).length===1)?{ok:true,en:'A one-word line ✔',vi:'Có dòng 1 chữ.'}:{ok:false,en:'Add a one-word line like “SPLAT!”',vi:'Thêm 1 dòng chỉ 1 chữ.'});
+  L.push(/only problem/i.test(t)?{ok:true,en:'“The only problem is…” ✔',vi:'Có dòng vấn đề.'}:{ok:false,en:'Add “The only problem is…” near the end.',vi:'Thêm “The only problem is…”.'});
+  if(/(^|\s)i(\s|’|')/.test(t))L.push({ok:false,en:'“I” is always capital.',vi:'“I” viết hoa.'});
+  const ok=showChecks(L,$('pf'));logSkill('poem',ok);keepWork('Poem',t);star(ok?3:1,'poem');
+  $('pf').innerHTML+=modelBox(POEM_MODEL,'📗 Model poem / Bài thơ mẫu')+`<div class="fb good">🎤 Now perform it! Read it loudly, with actions, like Michael Rosen.<div class="vi">Đọc to, diễn cảm cho cả nhà nghe.</div></div>`;};}
+
+/* ---------- 7 STORY ---------- */
+function story(){let pi=0;
+ function show(){const pr=STORY_PROMPTS[pi%STORY_PROMPTS.length];
+ $('app').innerHTML=head('story')+`<div class="card"><h3>📖 ${pr.t}</h3><div class="vi">${pr.vi}</div><button class="btn ghost" id="sw">🔄 Other story idea</button>
+ <p>🗣️ First, TELL the story out loud to Mum or Dad. Then write. <span class="vi">Kể bằng lời trước rồi mới viết.</span></p>
+ <div class="mtn">${MTN.map(m=>`<label>${m.l}</label><div class="vi">${m.h} – ${m.vi}</div><textarea id="m_${m.k}" style="min-height:80px"></textarea>`).join('')}</div>
+ <button class="btn" id="sc">✅ Check my story</button><div id="sf"></div></div>`;
+ $('sw').onclick=()=>{pi++;show();};
+ $('sc').onclick=()=>{const parts=MTN.map(m=>$('m_'+m.k).value.trim());const all=parts.join('\n\n');const L=[];
+  const okParts=parts.filter(p=>sentences(p).length>=2).length;L.push(okParts===5?{ok:true,en:'All 5 parts have 2+ sentences ✔',vi:'Đủ 5 phần.'}:{ok:false,en:`${okParts}/5 parts have 2+ sentences.`,vi:'Mỗi phần cần ít nhất 2 câu.'});
+  L.push(...basicChecks(all,{past:true}));
+  L.push(/[“"][^”"]+[”"]/.test(all)?{ok:true,en:'Speech marks “ ” ✔',vi:'Có lời thoại.'}:{ok:false,en:'Add someone speaking with “ ”.',vi:'Thêm lời thoại trong ngoặc kép.'});
+  const c=findConn(all);L.push(c.length>=3?{ok:true,en:'Connectives: '+c.slice(0,6).join(', ')+' ✔',vi:'Có từ nối.'}:{ok:false,en:'Use 3+ connectives (One day, Suddenly, Finally…).',vi:'Thêm từ nối giữa các phần.'});
+  const w=findWow(all);L.push(w.length>=3?{ok:true,en:'WOW words: '+w.slice(0,6).join(', ')+' ✔',vi:'Có từ hay.'}:{ok:false,en:'Add 3+ WOW words.',vi:'Thêm từ hay.'});
+  const ok=showChecks(L,$('sf'));logSkill('story',ok);keepWork('Story: '+pr.t,MTN.map((m,k)=>m.l+'\n'+parts[k]).join('\n\n'));star(ok?4:1,'story');
+  $('sf').innerHTML+=modelBox(MTN.map(m=>m.l+'\n'+m.m).join('\n\n'),'📗 Model story: Stormy and the Lost Gourd');};}
+ show();}
+
+/* ---------- 8 LONG ---------- */
+var TIMER=null;
+function long(){let ei=0;
+ function show(){clearInterval(TIMER);const e=EXAMS[ei%EXAMS.length];
+ $('app').innerHTML=head('long')+`<div class="card"><div class="row"><h3 style="flex:1">📝 ${e.t} <span class="pill">${e.type}</span></h3><button class="btn ghost" id="ex">🔄 Other task</button></div><p>${e.p}</p>
+ <details><summary><b>🧭 5-minute plan first (click)</b></summary><p>1️⃣ Opening – who, where, when · 2️⃣ Build-up · 3️⃣ Problem · 4️⃣ Resolution · 5️⃣ Ending (feelings)</p><p class="vi">Lên dàn ý 5 phút. Mỗi phần = 1 đoạn. Bỏ 1 dòng trống giữa các đoạn. Dùng TiPToP để xuống đoạn.</p></details>
+ <div class="row"><span class="timer" id="tm">30:00</span><button class="btn pink" id="st">▶️ Start 30 minutes</button></div>
+ <p class="vi">Để 1 dòng trống giữa các đoạn.</p><textarea class="long" id="lt" placeholder="Paragraph 1…&#10;&#10;Paragraph 2…"></textarea>
+ <div class="row"><button class="btn" id="lc">✅ Check my writing</button><span id="wc" class="pill">0 words</span></div><div id="lf"></div></div>`;
+ $('ex').onclick=()=>{ei++;show();};
+ $('lt').oninput=()=>{$('wc').textContent=words($('lt').value).length+' words';};
+ $('st').onclick=()=>{let s=1800;clearInterval(TIMER);TIMER=setInterval(()=>{s--;$('tm').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');if(s===300)say('Five minutes left. Check your full stops and capitals.');if(s<=0){clearInterval(TIMER);say('Time is up! Great work.');}},1000);};
+ $('lc').onclick=()=>{const t=$('lt').value.trim();if(!t)return;const paras=t.split(/\n\s*\n/).filter(p=>p.trim());const n=words(t).length;const L=[];
+  L.push(paras.length>=4?{ok:true,en:paras.length+' paragraphs ✔ (Structure = 7 marks!)',vi:'Chia đoạn tốt.'}:{ok:false,en:`Only ${paras.length} paragraph(s). Aim for 4–5 – leave an empty line between them.`,vi:'Cần 4–5 đoạn, cách 1 dòng trống.'});
+  L.push(n>=150?{ok:true,en:n+' words ✔',vi:'Độ dài tốt.'}:{ok:false,en:`${n} words. Aim for 150+.`,vi:'Viết dài hơn (150 từ+).'});
+  L.push(...basicChecks(t,{past:true}));
+  const c=findConn(t);L.push(c.length>=4?{ok:true,en:'Connectives: '+c.slice(0,8).join(', ')+' ✔',vi:'Từ nối tốt.'}:{ok:false,en:'Use 4+ connectives to link paragraphs (First, After that, Suddenly, Finally).',vi:'Thêm từ nối đầu đoạn.'});
+  const w=findWow(t);L.push(w.length>=4?{ok:true,en:'WOW words: '+w.slice(0,8).join(', ')+' ✔',vi:'Từ vựng hay.'}:{ok:false,en:'Add more WOW words / -ly adverbs (4+).',vi:'Thêm từ hay, trạng từ.'});
+  L.push(simile(t)?{ok:true,en:'Simile ✔',vi:'Có so sánh.'}:{ok:false,en:'Add a simile to paint a picture.',vi:'Thêm phép so sánh.'});
+  if(e.type==='Fiction')L.push(/[“"][^”"]+[”"]/.test(t)?{ok:true,en:'Speech “ ” ✔',vi:'Có lời thoại.'}:{ok:false,en:'Add speech with “ ”.',vi:'Thêm lời thoại.'});
+  L.push(/\b(felt|happy|sad|proud|nervous|excited|scared|frightened|delighted|worried|relieved)\b/i.test(t)?{ok:true,en:'Feelings ✔',vi:'Có cảm xúc.'}:{ok:false,en:'Say how the character felt.',vi:'Nói về cảm xúc nhân vật.'});
+  const ok=showChecks(L,$('lf'));logSkill('long-writing',ok);keepWork('Exam: '+e.t,t);star(ok?5:2,'long');
+  $('lf').innerHTML+=`<div class="card"><h4>⭐⭐ + 🌱 Score yourself (like the examiner)</h4><table><tr><th>Ideas (5)</th><th>Structure (7)</th><th>Vocab (3)</th><th>Grammar (7)</th><th>Spelling (3)</th></tr><tr>${[5,7,3,7,3].map((m,k)=>`<td><input type="number" min="0" max="${m}" style="width:60px" class="sc"></td>`).join('')}</tr></table><button class="btn ghost" id="sv">Save score</button> <span id="tot"></span></div>`+modelBox(EXAM_MODEL,'📗 Model: My Ski Trip Diary');
+  $('sv').onclick=()=>{const v=[...document.querySelectorAll('.sc')].map(x=>+x.value||0);const tot=v.reduce((a,b)=>a+b,0);$('tot').textContent=tot+'/25';S.work[0].text+=`\n\n[Self-score ${tot}/25: ${v.join('-')}]`;save();};};}
+ show();}
+
+/* ---------- PARENT ---------- */
+function parent(){
+ const by={};S.log.forEach(l=>{by[l.skill]=by[l.skill]||[0,0];by[l.skill][1]++;if(l.ok)by[l.skill][0]++;});
+ const rows=Object.entries(by).map(([k,[a,b]])=>{const p=Math.round(a/b*100);return `<tr><td>${k}</td><td>${a}/${b}</td><td>${p>=85?'🟢':p>=60?'🟡':'🔴'} ${p}%</td></tr>`;}).join('');
+ const code='WRITE-U45-SKI|'+new Date().toISOString().slice(0,10)+'|'+Object.entries(by).map(([k,[a,b]])=>k+':'+a+'/'+b).join(',');
+ $('app').innerHTML=head('parent')+`<div class="card"><p>⭐ Total stars: <b>${S.stars}</b></p><table><tr><th>Skill</th><th>Right first time</th><th>Level</th></tr>${rows||'<tr><td colspan=3>No results yet</td></tr>'}</table>
+ <p class="vi">🟢 ≥ 85% · 🟡 60–84% · 🔴 &lt; 60%. Gửi mã dưới đây cho Claude để cập nhật điểm yếu.</p><textarea readonly style="min-height:60px">${code}</textarea>
+ <h3>🗓️ Gợi ý lịch 7 buổi × 20–30 phút</h3><ol><li>Trạm 1 + 2 (ôn + câu ngắn)</li><li>Trạm 3 (từ mới)</li><li>Trạm 4 (từ nối)</li><li>Trạm 5 (phát triển ý)</li><li>Trạm 6 (thơ) – đọc to cho cả nhà</li><li>Trạm 7 (truyện 5 phần) – kể miệng trước</li><li>Trạm 8 (bài thi 30 phút) – bố mẹ chấm “2 sao 1 điều ước”</li></ol>
+ <button class="btn ghost" onclick="if(confirm('Xoá toàn bộ tiến độ trên máy này?')){localStorage.removeItem(KEY);location.reload();}">🗑️ Reset</button></div>
+ <div class="card"><h3>📂 Peter’s writing (${S.work.length})</h3>${S.work.map(w=>`<div class="model"><b>${esc(w.kind)}</b> <small>${w.d}</small><div style="white-space:pre-wrap">${esc(w.text)}</div></div>`).join('')||'<p>Nothing yet.</p>'}</div>`;}
+
+save();home();
+</script>
+<a href="../" aria-label="Back to Peter's World" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #5fd3b0;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)">🏠</a>
+</body>
+</html>

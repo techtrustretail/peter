@@ -249,25 +249,33 @@ function modelBox(txt,title='📗 Model answer / Bài mẫu'){setTimeout(renderL
 /* ================= UPGRADE LAB + SENTENCE BOOK ================= */
 const UP={
  said:{t:'verb',o:['whispered','shouted','giggled']},says:{t:'verb',o:['whispers','shouts','giggles']},
- went:{t:'verb',o:['dashed','wandered','zoomed']},ran:{t:'verb',o:['raced','dashed','sprinted']},
- walked:{t:'verb',o:['strolled','tiptoed','marched']},looked:{t:'verb',o:['peered','stared','glanced']},
- got:{t:'verb',o:['grabbed','found','received']},ate:{t:'verb',o:['gobbled','munched','nibbled']},
- cried:{t:'verb',o:['wailed','sobbed','howled']},fell:{t:'verb',o:['tumbled','slipped','crashed']},
- took:{t:'verb',o:['grabbed','snatched','picked up']},came:{t:'verb',o:['arrived','rushed','crept']},
- saw:{t:'verb',o:['spotted','noticed','spied']},made:{t:'verb',o:['created','built','baked']},
+ went:{t:'verb',o:['dashed','wandered','zoomed']},ran:{t:'verb',o:['raced','dashed','sprinted'],fit:c=>c.next!=='out'},
+ walked:{t:'verb',o:['strolled','tiptoed','marched']},looked:{t:'verb',o:['peered','stared','glanced'],fit:c=>/^(at|into|around|under|through|out|up|down|over|behind|inside)$/.test(c.next)},
+ got:{t:'verb',o:['grabbed','found','received'],fit:c=>/^(a|an|the|my|his|her|some|two|three|lots)$/.test(c.next)},ate:{t:'verb',o:['gobbled','munched','nibbled']},
+ cried:{t:'verb',o:['wailed','sobbed','howled']},fell:{t:'verb',o:['tumbled','slipped','crashed'],fit:c=>c.next!=='asleep'&&c.next!=='in'},
+ took:{t:'verb',o:['grabbed','snatched','picked up'],fit:c=>/^(a|an|the|my|his|her|some|it)$/.test(c.next)},came:{t:'verb',o:['rushed','crept','hurried'],fit:c=>/^(to|into|in|out|back|home|over|up|down|towards|closer)$/.test(c.next)},
+ saw:{t:'verb',o:['spotted','noticed','spied']},made:{t:'verb',o:['created','built'],fit:c=>/^(a|an|the|some)$/.test(c.next)},
  big:{t:'adjective',o:['enormous','gigantic','huge']},small:{t:'adjective',o:['tiny','teeny','miniature']},little:{t:'adjective',o:['tiny','teeny','miniature']},
- good:{t:'adjective',o:['amazing','brilliant','wonderful']},nice:{t:'adjective',o:['delightful','lovely','charming']},
+ good:{t:'adjective',o:['amazing','brilliant','wonderful'],fit:c=>c.next!=='at'&&c.next!=='morning'&&c.next!=='night'},nice:{t:'adjective',o:['delightful','lovely','charming']},
  happy:{t:'adjective',o:['delighted','overjoyed','cheerful']},sad:{t:'adjective',o:['miserable','heartbroken','gloomy']},
  scared:{t:'adjective',o:['terrified','frightened','petrified']},angry:{t:'adjective',o:['furious','cross','grumpy']},
- cold:{t:'adjective',o:['freezing','icy','frosty']},hot:{t:'adjective',o:['blazing','boiling','scorching']},
+ cold:{t:'adjective',o:['freezing','icy','frosty']},hot:{t:'adjective',o:['boiling','steaming','scorching']},
  bad:{t:'adjective',o:['terrible','awful','dreadful']},tasty:{t:'adjective',o:['delicious','yummy','mouth-watering']},
- very:{t:'adverb',o:['extremely','incredibly','super']},fast:{t:'adverb',o:['quickly','rapidly','at top speed']},
- 'and then':{t:'connective',o:['after that','suddenly','next']},then:{t:'connective',o:['next','after that','soon']},
- so:{t:'connective',o:['and so','which meant','as a result']},but:{t:'connective',o:['yet','but luckily','but sadly']},
- because:{t:'connective',o:['as','since','because']},also:{t:'connective',o:['as well','too','in addition']}
+ very:{t:'adverb',o:['extremely','incredibly','really']},fast:{t:'adverb',o:['quickly','rapidly','speedily'],fit:c=>!/^(as|so|too|very)$/.test(c.prev)},
+ 'and then':{t:'connective',o:['and soon','and later','and after that'],why:'time → what happened next / tiếp theo'},
+ then:{t:'connective',o:['Next,','After that,','Soon,'],fit:c=>c.start,why:'start of a new step in time / bắt đầu bước tiếp theo',swallowComma:true},
+ so:{t:'connective',o:['and so','which meant that'],fit:c=>c.comma||/^(he|she|it|they|we|i|the|his|her|my|our|everyone|nobody|stormy|peter)$/.test(c.next),why:'result → kết quả'},
+ but:{t:'connective',o:['yet'],fit:c=>!c.start,why:'opposite idea → ý ngược lại'},
+ because:{t:'connective',o:['as','since'],fit:c=>c.next!=='of',why:'reason → lý do'}
 };
 const PASTFIX={go:'went',goes:'went',see:'saw',sees:'saw',say:'said',says:'said',come:'came',comes:'came',take:'took',takes:'took',find:'found',finds:'found',run:'ran',runs:'ran',eat:'ate',eats:'ate',get:'got',gets:'got',give:'gave',gives:'gave',make:'made',makes:'made',is:'was',are:'were',has:'had',open:'opened',opens:'opened',try:'tried',tries:'tried',look:'looked',looks:'looked',walk:'walked',walks:'walked',want:'wanted',wants:'wanted',think:'thought',thinks:'thought',feel:'felt',feels:'felt'};
-const OPENERS=['Suddenly,','One frosty morning,','Without warning,','Slowly,'];
+function pickOpeners(sent){const low=sent.toLowerCase();const isFirst=sentences(CUR_TEXT)[0]===sent;
+ let o,why;
+ if(/\b(happy|sad|proud|delighted|relieved|tired|exhausted|felt|smiled|hugged|safe|home|learned|lesson|end)\b/.test(low)&&!isFirst){o=['In the end,','At last,','Finally,'];why='ending → kết thúc, cảm xúc';}
+ else if(isFirst){o=['One morning,','Long ago,','Last winter,'];why='beginning → mở đầu: khi nào?';}
+ else if(/\b(shouted|screamed|crash|bang|snatched|fell|slipped|fire|monkey|bear|dashed|zoomed|raced)\b/.test(low)){o=['Suddenly,','Without warning,','All of a sudden,'];why='surprise action → bất ngờ';}
+ else {o=['After that,','Later,','Soon,'];why='next step in time → tiếp theo';}
+ return {t:'opener',o:['(no opener)',...o],pick:-1,why};}
 const OPEN_LOW=['the','a','an','he','she','it','they','we','my','his','her','one','there','then','our','this'];
 const TYPE_IC={verb:'🏃 Verb',adjective:'🎨 Describing word',adverb:'⚡ How word',connective:'🔗 Connective',tense:'🕰️ Past tense?',opener:'🚪 Sentence opener'};
 let CUR_TEXT='',CUR_PAST=false,CUR_STOP='home',LABS=[];
@@ -276,14 +284,18 @@ function buildLab(sent,poemMode){
  const toks=sent.split(/(\band then\b|[A-Za-z’']+)/i);const slots=[];let inQ=false;
  toks.forEach((tk,i)=>{if(/[“"]/.test(tk))inQ=!inQ; if(i%2===0||slots.length>=5)return;const k=tk.toLowerCase();
   if(CUR_PAST&&!inQ&&PASTFIX[k]&&!poemMode)slots.push({i,t:'tense',src:tk,o:[PASTFIX[k],tk],pick:-1});
-  else if(UP[k])slots.push({i,t:UP[k].t,src:tk,o:[tk,...UP[k].o.filter(x=>x!==k)].slice(0,4),pick:-1});});
+  else if(UP[k]){const pre=(toks.slice(0,i).join('').match(/[A-Za-z’']+(?=[^A-Za-z’']*$)/)||[''])[0].toLowerCase();
+   const ctx={prev:pre,next:(toks[i+2]||'').toLowerCase(),start:!toks.slice(0,i).join('').replace(/[“"\s]/g,''),comma:/,\s*$/.test(toks[i-1]||'')};
+   if(UP[k].fit&&!UP[k].fit(ctx))return;
+   const o=k==='then'?['Then,',...UP[k].o]:[tk,...UP[k].o.filter(x=>x!==k)];
+   slots.push({i,t:UP[k].t,src:tk,o:o.slice(0,4),pick:-1,why:UP[k].why,sw:UP[k].swallowComma});}});
  const first=(sent.match(/^[“"]?([A-Za-z’']+)/)||[])[1]||'';
- const hasOpen=/,/.test(sent.split(' ').slice(0,4).join(' '))||/^(suddenly|one|then|finally|first|after|when|later|meanwhile)/i.test(first);
- const op=(!poemMode&&!hasOpen)?{t:'opener',o:['(no opener)',...OPENERS.slice(0,3)],pick:-1}:null;
+ const hasOpen=/,/.test(sent.split(' ').slice(0,4).join(' '))||/^(suddenly|one|then|finally|first|firstly|after|when|while|later|meanwhile|at|in|on|before|long|last|next|soon|as|once|early|yesterday|today)$/i.test(first);
+ const op=(!poemMode&&!hasOpen&&!['conn','vocab'].includes(CUR_STOP))?pickOpeners(sent):null;
  return {sent,toks,slots,op};
 }
 function labText(L,mark){let toks=L.toks.slice();
- L.slots.forEach(s=>{if(s.pick>=0){const w=s.o[s.pick];toks[s.i]=mark&&w!==s.src?'⟦'+capLike(s.src,w)+'⟧':capLike(s.src,w);}});
+ L.slots.forEach(s=>{if(s.pick>=0){const w=s.o[s.pick];toks[s.i]=mark&&w!==s.src?'⟦'+capLike(s.src,w)+'⟧':capLike(s.src,w);if(s.sw&&/,$/.test(w))toks[s.i+1]=toks[s.i+1].replace(/^,/,'');}});
  let out=toks.join('');
  if(L.op&&L.op.pick>0){const fw=(out.match(/^[A-Za-z’']+/)||[''])[0];if(OPEN_LOW.includes(fw.toLowerCase()))out=fw.toLowerCase()+out.slice(fw.length);out=(mark?'⟦'+L.op.o[L.op.pick]+'⟧':L.op.o[L.op.pick])+' '+out;}
  return out;}
@@ -297,7 +309,7 @@ function renderLabs(){document.querySelectorAll('.uplab:not(.ready)').forEach(bo
  const base=LABS.length;LABS.push(...labs);
  box.innerHTML=`<div class="lab"><h3>🧪 Upgrade Lab – make YOUR sentence shine</h3><div class="vi">Chọn từ con thích ở mỗi ô. Câu của con thay đổi ngay. Xong bấm “Save to my Sentence Book”.</div>`+
   labs.map((L,j)=>{const id=base+j;const all=(L.op?[L.op]:[]).concat(L.slots);
-   return `<div class="labone" id="lab${id}"><p class="orig">✏️ ${esc(L.sent)}</p>${all.map((s,k)=>`<div class="slot"><span class="pill">${TYPE_IC[s.t]}${s.src?': <b>'+esc(s.src)+'</b>':''}</span> ${s.o.map((o,m)=>`<button class="chip" data-l="${id}" data-s="${k}" data-m="${m}">${esc(o)}</button>`).join('')}</div>`).join('')}
+   return `<div class="labone" id="lab${id}"><p class="orig">✏️ ${esc(L.sent)}</p>${all.map((s,k)=>`<div class="slot"><span class="pill">${TYPE_IC[s.t]}${s.src?': <b>'+esc(s.src)+'</b>':''}</span>${s.why?' <span class="vi">('+s.why+')</span>':''} ${s.o.map((o,m)=>`<button class="chip" data-l="${id}" data-s="${k}" data-m="${m}">${esc(o)}</button>`).join('')}</div>`).join('')}
    <p class="new" id="new${id}">✨ ${hl(labText(L,true))}</p><button class="btn pink" data-save="${id}">📒 Save to my Sentence Book</button></div>`;}).join('')+`</div>`;
  box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const L=LABS[+b.dataset.l];const all=(L.op?[L.op]:[]).concat(L.slots);all[+b.dataset.s].pick=+b.dataset.m;
   b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));$('new'+b.dataset.l).innerHTML='✨ '+hl(labText(L,true));

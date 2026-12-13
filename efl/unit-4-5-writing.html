@@ -93,6 +93,17 @@ const QUIZ=[
  {q:'Which is the best a/an? ___ enormous elephant',c:['an','a'],a:0,tip:'Before a vowel sound (a, e, i, o, u) use an.'}
 ];
 
+/*WEEK-START*/
+const WEEK={start:'2026-12-14',week:1,focus:'Past tense + strong verbs',focusVi:'Tuần 1: thì quá khứ + động từ hay',days:[
+ {stop:'short',title:'Ski crash sentence',vi:'Viết 1 câu về Stormy ngã khi trượt tuyết, dùng thì quá khứ.',prompt:'Stormy fell over on the ski slope. Write ONE sentence about what happened (past tense!).',model:'Stormy wobbled, slipped and tumbled head-first into a fluffy pile of snow.'},
+ {stop:'vocab',title:'Upgrade 4 boring verbs',vi:'Học từ mới, đặt 4 câu.'},
+ {stop:'conn',title:'Because / so / but',vi:'Luyện từ nối, nối 5 cặp câu.'},
+ {stop:'idea',title:'Grow a tiny sentence',vi:'Biến câu ngắn thành câu dài có ở đâu, khi nào, vì sao.'},
+ {stop:'poem',title:'Ice cream problem poem',vi:'Viết thơ “The only problem is…”, đọc to cho cả nhà.'},
+ {stop:'long',title:'Weekend: My Ski Trip Diary',vi:'Cuối tuần: viết bài dài 30 phút, bố mẹ cùng chấm.',prompt:'Write a diary entry about one exciting day on a ski trip. Use 4 paragraphs and the past tense.'},
+ {stop:'story',title:'Weekend: Stormy and the Lost Gourd',vi:'Cuối tuần: viết truyện 5 phần.'}
+]};
+/*WEEK-END*/
 const SHORT=[
  {p:'Stormy is skiing down a mountain. Write ONE sentence about it.',vi:'Viết 1 câu về Stormy trượt tuyết.',m:'Stormy zoomed down the snowy mountain, laughing loudly.'},
  {p:'Abunuwasi wants to sell his house. Write ONE sentence about him.',vi:'Viết 1 câu về Abunuwasi muốn bán nhà.',m:'Clever Abunuwasi smiled slyly as he sold his house but kept one wooden peg.'},
@@ -202,9 +213,19 @@ const KEY='peter_u45_ski';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
 S.stars=S.stars||0;S.done=S.done||{};S.log=S.log||[];S.work=S.work||[];S.book=S.book||[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}document.getElementById('starBox').textContent='⭐ '+S.stars;}
-function star(n,where){S.stars+=n;S.done[where]=(S.done[where]||0)+1;save();}
+function star(n,where){const m=todayMission(),k=new Date().toDateString();if(m&&m.stop===where&&!(S.mdone||{})[k]){S.mdone=S.mdone||{};S.mdone[k]=1;setTimeout(()=>{alert('🎉 Today\'s mission complete! +3 ⭐');},300);S.stars+=3;send({type:'mission',stop:where});}S.stars+=n;S.done[where]=(S.done[where]||0)+1;save();}
+/* Auto-send to the parents' private Google Form → Sheet "Peter Writing Results". Fill FORM_ID + ENTRY to switch on. */
+const FORM_ID="", ENTRY="";
+S.outbox=S.outbox||[];S.moods=S.moods||[];
+function send(o){o.when=new Date().toISOString();o.game='ski-u45';o.week=WEEK.week;S.outbox.push(JSON.stringify(o));save();flush();}
+function flush(){if(!FORM_ID||!ENTRY||!S.outbox.length||!navigator.onLine)return;const batch=S.outbox.slice();const fd=new URLSearchParams();fd.append('entry.'+ENTRY,batch.join('\n'));
+ fetch('https://docs.google.com/forms/d/e/'+FORM_ID+'/formResponse',{method:'POST',mode:'no-cors',body:fd}).then(()=>{S.outbox=S.outbox.slice(batch.length);save();}).catch(()=>{});}
+window.addEventListener('online',flush);setTimeout(flush,2000);
+function download(){const b=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='QQ_ski_'+new Date().toISOString().slice(0,10)+'.json';a.click();}
+function todayIdx(){const d=Math.floor((new Date(new Date().toDateString())-new Date(WEEK.start+'T00:00'))/864e5);return d>=0&&d<7?d:-1;}
+function todayMission(){const i=todayIdx();return i<0?null:WEEK.days[i];}
 function logSkill(skill,ok){S.log.push({skill,ok,d:new Date().toISOString().slice(0,10)});save();}
-function keepWork(kind,text){S.work.unshift({kind,text,d:new Date().toLocaleString('en-GB')});S.work=S.work.slice(0,40);save();}
+function keepWork(kind,text){S.work.unshift({kind,text,d:new Date().toLocaleString('en-GB')});send({type:'work',stop:CUR_STOP,kind,text,checks:(LAST_CHECKS||[]).map(x=>(x.ok?'✔ ':'✘ ')+x.en.replace(/<[^>]+>/g,''))});S.work=S.work.slice(0,40);save();}
 
 /* ================= HELPERS ================= */
 const $=id=>document.getElementById(id);
@@ -238,7 +259,7 @@ function basicChecks(t,{past=false}={}){CUR_TEXT=t;CUR_PAST=past;
   out.push(pres.length?{ok:false,en:'Stories are in the PAST. Check: <b>'+pres.slice(0,5).join(', ')+'</b>',vi:'Kiểm tra thì quá khứ (go→went, see→saw, is→was…). Lời thoại trong “ ” thì được.'}:{ok:true,en:'Past tense looks good ✔',vi:'Thì quá khứ ổn.'});}
  return out;
 }
-function showChecks(list,box){
+function showChecks(list,box){LAST_CHECKS=list;
  const good=list.filter(x=>x.ok).length,all=list.length;const happy=good===all;
  box.innerHTML=`<div class="fb ${happy?'good':'try'}"><b>${happy?'🎉 Super! Stormy is proud!':'💪 Nearly! Fix the orange things.'}</b> (${good}/${all})<ul class="tick">${list.map(x=>`<li>${x.ok?'✅':'🟠'} ${x.en} <span class="vi">${x.vi}</span></li>`).join('')}</ul></div>`;
  return happy;
@@ -278,7 +299,7 @@ function pickOpeners(sent){const low=sent.toLowerCase();const isFirst=sentences(
  return {t:'opener',o:['(no opener)',...o],pick:-1,why};}
 const OPEN_LOW=['the','a','an','he','she','it','they','we','my','his','her','one','there','then','our','this'];
 const TYPE_IC={verb:'🏃 Verb',adjective:'🎨 Describing word',adverb:'⚡ How word',connective:'🔗 Connective',tense:'🕰️ Past tense?',opener:'🚪 Sentence opener'};
-let CUR_TEXT='',CUR_PAST=false,CUR_STOP='home',LABS=[];
+let LAST_CHECKS=[],CUR_TEXT='',CUR_PAST=false,CUR_STOP='home',LABS=[];
 function capLike(src,w){return /^[A-Z]/.test(src)?w[0].toUpperCase()+w.slice(1):w;}
 function buildLab(sent,poemMode){
  const toks=sent.split(/(\band then\b|[A-Za-z’']+)/i);const slots=[];let inQ=false;
@@ -316,7 +337,7 @@ function renderLabs(){document.querySelectorAll('.uplab:not(.ready)').forEach(bo
   if(all[+b.dataset.s].t==='tense'&&+b.dataset.m===1)$('new'+b.dataset.l).innerHTML+='<div class="vi">🕰️ Hmm… truyện kể ở quá khứ, con thử chọn lại nhé.</div>';});
  box.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const L=LABS[+b.dataset.save];const all=(L.op?[L.op]:[]).concat(L.slots);
   const learned=all.filter(s=>s.pick>0&&!(s.t==='tense'&&s.pick===1)||(s.t==='tense'&&s.pick===0)).map(s=>({t:s.t,from:s.src||'',to:s.o[s.pick]}));
-  S.book.unshift({stop:CUR_STOP,orig:L.sent,best:labText(L,true),learned,d:new Date().toLocaleDateString('en-GB')});save();star(1,'book');
+  S.book.unshift({stop:CUR_STOP,orig:L.sent,best:labText(L,true),learned,d:new Date().toLocaleDateString('en-GB')});save();star(1,'book');send({type:'upgrade',stop:CUR_STOP,orig:L.sent,best:labText(L,false),learned});
   b.textContent='✅ Saved!';b.disabled=true;drawBook();});
 });}
 function bookItem(e){const st=STOPS.find(s=>s.id===e.stop);return `<div class="bk"><small>${st?st.ic:''} ${e.d}</small><div class="orig">✏️ ${esc(e.orig)}</div><div class="new">✨ ${hl(e.best)}</div>${e.learned.length?`<div>${e.learned.map(l=>`<span class="pill">${TYPE_IC[l.t]}: ${l.from?esc(l.from)+' → ':''}<b>${esc(l.to)}</b></span>`).join('')}</div>`:''}</div>`;}
@@ -327,8 +348,11 @@ function book(){
  $('app').innerHTML=head('book')+`<div class="card"><h3>🧠 Words I have learned</h3>${Object.entries(cnt).map(([t,o])=>`<p><b>${TYPE_IC[t]}</b><br>${Object.keys(o).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</p>`).join('')||'<p>Nothing yet.</p>'}<button class="btn ghost" onclick="window.print()">🖨️ Print my book</button></div>`;}
 
 function go(id){window.scrollTo(0,0);clearInterval(TIMER);CUR_STOP=id;({home,quiz,short,vocab,conn,idea,poem,story,long,parent,book}[id])();}
-function home(){
- $('app').innerHTML=`<div class="card"><div class="row"><span class="stormy">⛷️</span><div><b>Hi Peter! Stormy is going skiing down Writing Mountain.</b><br>Finish each stop to win stars ⭐. Go in order: short → long!<div class="vi">Con đi lần lượt từ trạm 1 đến 8: từ câu ngắn đến bài viết dài.</div></div></div></div>
+function setMood(x){S.moods.push({d:new Date().toDateString(),m:x});save();send({type:'mood',mood:x});home();}
+function home(){const m=todayMission(),dn=(S.mdone||{})[new Date().toDateString()];
+ const mood=S.moods.find(x=>x.d===new Date().toDateString());
+ const banner=m?`<div class="card" style="border-color:var(--pink);background:#fff6fb"><h2 style="margin:0">🎯 Today’s mission (Week ${WEEK.week}, day ${todayIdx()+1}/7)</h2><p><b>${esc(m.title)}</b><br><span class="vi">${esc(m.vi)}</span><br><span class="vi">Mục tiêu tuần: ${esc(WEEK.focusVi)}</span></p>${dn?`<p class="done">✅ Done today! Great job.</p>`+(mood?`<p>Today you felt ${mood.m}</p>`:`<p>How did writing feel today? <span class="vi">Hôm nay con thấy viết thế nào?</span></p><div class="row">${['😍','🙂','😐','😩'].map(x=>`<button class="btn ghost" style="font-size:28px" onclick="setMood('${x}')">${x}</button>`).join('')}</div>`):`<button class="btn pink" onclick="go('${m.stop}')">▶️ Start (about 20 minutes)</button>`}<p class="vi">Sau khi chấm, nhớ nâng cấp 1 câu và lưu vào Sổ câu hay 📒.</p></div>`:'';
+ $('app').innerHTML=banner+`<div class="card"><div class="row"><span class="stormy">⛷️</span><div><b>Hi Peter! Stormy is going skiing down Writing Mountain.</b><br>Finish each stop to win stars ⭐. Go in order: short → long!<div class="vi">Con đi lần lượt từ trạm 1 đến 8: từ câu ngắn đến bài viết dài.</div></div></div></div>
  <div class="map">${STOPS.map(s=>`<div class="stop" onclick="go('${s.id}')"><div class="ic">${s.ic}</div><b>${s.t}</b><small>${s.d}</small><div class="vi">${s.vi}</div>${S.done[s.id]?`<div class="done">✔ done ×${S.done[s.id]}</div>`:''}</div>`).join('')}</div>`;
 }
 function head(id){const s=STOPS.find(x=>x.id===id);return `<h2>${s.ic} ${s.t}</h2><div class="vi">${s.vi}</div>`;}
@@ -341,7 +365,7 @@ function quiz(){let qs=shuffle(QUIZ).slice(0,10),i=0,score=0;
  }show();}
 
 /* ---------- 2 SHORT ---------- */
-function short(){let i=0;
+function short(){let i=0;const m=todayMission();if(m&&m.stop==='short'&&m.prompt&&SHORT[0].p!==m.prompt)SHORT.unshift({p:m.prompt,vi:m.vi,m:m.model||''});
  function show(){const p=SHORT[i];$('app').innerHTML=head('short')+`<div class="card"><p class="pill">Task ${i+1}/${SHORT.length}</p><h3>${p.p}</h3><div class="vi">${p.vi}</div>
  <p>✨ Recipe: <span class="pill">Capital</span><span class="pill">WHO</span><span class="pill">WOW verb</span><span class="pill">WHERE / HOW</span><span class="pill">.</span></p>
  <textarea id="tx" placeholder="Write here…"></textarea><button class="btn" id="ck">✅ Check</button><div id="fb"></div></div>`;
@@ -463,7 +487,7 @@ function story(){let pi=0;
 
 /* ---------- 8 LONG ---------- */
 var TIMER=null;
-function long(){let ei=0;
+function long(){let ei=0;const m=todayMission();if(m&&m.stop==='long'&&m.prompt&&EXAMS[0].p!==m.prompt)EXAMS.unshift({t:m.title.replace(/^Weekend: /,''),p:m.prompt,type:'Today’s mission'});
  function show(){clearInterval(TIMER);const e=EXAMS[ei%EXAMS.length];
  $('app').innerHTML=head('long')+`<div class="card"><div class="row"><h3 style="flex:1">📝 ${e.t} <span class="pill">${e.type}</span></h3><button class="btn ghost" id="ex">🔄 Other task</button></div><p>${e.p}</p>
  <details><summary><b>🧭 5-minute plan first (click)</b></summary><p>1️⃣ Opening – who, where, when · 2️⃣ Build-up · 3️⃣ Problem · 4️⃣ Resolution · 5️⃣ Ending (feelings)</p><p class="vi">Lên dàn ý 5 phút. Mỗi phần = 1 đoạn. Bỏ 1 dòng trống giữa các đoạn. Dùng TiPToP để xuống đoạn.</p></details>
@@ -484,7 +508,7 @@ function long(){let ei=0;
   L.push(/\b(felt|happy|sad|proud|nervous|excited|scared|frightened|delighted|worried|relieved)\b/i.test(t)?{ok:true,en:'Feelings ✔',vi:'Có cảm xúc.'}:{ok:false,en:'Say how the character felt.',vi:'Nói về cảm xúc nhân vật.'});
   const ok=showChecks(L,$('lf'));logSkill('long-writing',ok);keepWork('Exam: '+e.t,t);star(ok?5:2,'long');
   $('lf').innerHTML+=`<div class="card"><h4>⭐⭐ + 🌱 Score yourself (like the examiner)</h4><table><tr><th>Ideas (5)</th><th>Structure (7)</th><th>Vocab (3)</th><th>Grammar (7)</th><th>Spelling (3)</th></tr><tr>${[5,7,3,7,3].map((m,k)=>`<td><input type="number" min="0" max="${m}" style="width:60px" class="sc"></td>`).join('')}</tr></table><button class="btn ghost" id="sv">Save score</button> <span id="tot"></span></div>`+modelBox(EXAM_MODEL,'📗 Model: My Ski Trip Diary');
-  $('sv').onclick=()=>{const v=[...document.querySelectorAll('.sc')].map(x=>+x.value||0);const tot=v.reduce((a,b)=>a+b,0);$('tot').textContent=tot+'/25';S.work[0].text+=`\n\n[Self-score ${tot}/25: ${v.join('-')}]`;save();};};}
+  $('sv').onclick=()=>{const v=[...document.querySelectorAll('.sc')].map(x=>+x.value||0);const tot=v.reduce((a,b)=>a+b,0);$('tot').textContent=tot+'/25';send({type:'selfscore',task:e.t,total:tot,parts:v});S.work[0].text+=`\n\n[Self-score ${tot}/25: ${v.join('-')}]`;save();};};}
  show();}
 
 /* ---------- PARENT ---------- */
@@ -494,6 +518,9 @@ function parent(){
  const code='WRITE-U45-SKI|'+new Date().toISOString().slice(0,10)+'|'+Object.entries(by).map(([k,[a,b]])=>k+':'+a+'/'+b).join(',');
  $('app').innerHTML=head('parent')+`<div class="card"><p>⭐ Total stars: <b>${S.stars}</b></p><table><tr><th>Skill</th><th>Right first time</th><th>Level</th></tr>${rows||'<tr><td colspan=3>No results yet</td></tr>'}</table>
  <p class="vi">🟢 ≥ 85% · 🟡 60–84% · 🔴 &lt; 60%. Gửi mã dưới đây cho Claude để cập nhật điểm yếu.</p><textarea readonly style="min-height:60px">${code}</textarea>
+ <p>📤 Gửi tự động về Google Sheet: <b>${FORM_ID?'đang bật':'chưa bật'}</b> · chờ gửi: ${S.outbox.length}</p><button class="btn" onclick="download()">💾 Tải lịch sử về máy (file QQ_ski)</button>
+ <h3>🎯 Kế hoạch tuần ${WEEK.week}: ${esc(WEEK.focusVi)}</h3><ol>${WEEK.days.map(d=>`<li>${esc(d.title)} – <span class="vi">${esc(d.vi)}</span></li>`).join('')}</ol>
+ <p>Cảm xúc của con: ${S.moods.slice(-7).map(x=>x.m).join(' ')||'–'}</p>
  <h3>🗓️ Gợi ý lịch 7 buổi × 20–30 phút</h3><ol><li>Trạm 1 + 2 (ôn + câu ngắn)</li><li>Trạm 3 (từ mới)</li><li>Trạm 4 (từ nối)</li><li>Trạm 5 (phát triển ý)</li><li>Trạm 6 (thơ) – đọc to cho cả nhà</li><li>Trạm 7 (truyện 5 phần) – kể miệng trước</li><li>Trạm 8 (bài thi 30 phút) – bố mẹ chấm “2 sao 1 điều ước”</li></ol>
  <button class="btn ghost" onclick="if(confirm('Xoá toàn bộ tiến độ trên máy này?')){localStorage.removeItem(KEY);location.reload();}">🗑️ Reset</button></div>
  <div class="card"><h3>📂 Peter’s writing (${S.work.length})</h3>${S.work.map(w=>`<div class="model"><b>${esc(w.kind)}</b> <small>${w.d}</small><div style="white-space:pre-wrap">${esc(w.text)}</div></div>`).join('')||'<p>Nothing yet.</p>'}</div>`;}

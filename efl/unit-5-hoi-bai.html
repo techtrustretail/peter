@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5 – Bố mẹ hỏi bài (The only problem is…)</title>
+<style>
+:root{--mint:#bff0dc;--mint2:#7fd8b5;--choc:#5a3a2a;--choc2:#8a5a40;--cream:#fffaf2;--pur:#8b5cc4;--pur2:#efe6fb;--ok:#1f9d55}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Trebuchet MS",system-ui,sans-serif;background:#f7f3fc;color:var(--choc);font-size:17px;line-height:1.5}
+header{background:var(--pur);color:#fff;padding:14px 18px}
+header h1{margin:0;font-size:22px}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:10px 16px;background:#fff;position:sticky;top:0;z-index:5;border-bottom:2px solid var(--pur2)}
+nav button{border:2px solid var(--pur);background:#fff;color:var(--pur);border-radius:20px;padding:6px 12px;font-size:15px;cursor:pointer;font-family:inherit}
+nav button.on{background:var(--pur);color:#fff}
+main{max-width:900px;margin:0 auto;padding:16px}
+.card{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 6px #0001}
+.teach{background:var(--cream);border-left:6px solid var(--choc2)}
+.q{border-left:6px solid var(--pur)}
+.q h3{margin:0 0 4px;font-size:18px}
+.why{font-size:14px;color:#7a6a80;background:var(--pur2);border-radius:10px;padding:6px 10px;margin:6px 0}
+.ask{font-size:14px;color:#555}
+textarea{width:100%;min-height:70px;font-size:17px;font-family:inherit;border:2px solid #ccc;border-radius:10px;padding:8px}
+.btn{border:none;border-radius:12px;padding:8px 14px;font-size:16px;font-family:inherit;cursor:pointer;background:var(--mint2);color:var(--choc);font-weight:bold;margin:6px 6px 0 0}
+.btn.ghost{background:#eee}
+.res{margin-top:8px}
+.good{background:#e3f7ea;border:2px solid var(--ok);border-radius:10px;padding:8px 12px}
+.part{background:#fff6e6;border:2px solid #f0a050;border-radius:10px;padding:8px 12px}
+.model{background:#eef7ff;border:2px dashed #5a9bd8;border-radius:10px;padding:8px 12px;margin-top:8px}
+.tip{background:#fff;border:1px solid #ddd;border-radius:10px;padding:6px 10px;margin-top:6px;font-size:15px}
+.pill{display:inline-block;background:var(--mint);border-radius:10px;padding:1px 8px;margin:2px;font-size:14px}
+.bar{height:12px;background:#eee;border-radius:6px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--pur)}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left;font-size:15px;vertical-align:top}
+.hide{display:none}
+</style>
+</head>
+<body>
+<header><h1>📚 Unit 5 – “The only problem is …” · Bố mẹ hỏi bài</h1>
+<div>Collins Stage 4, sách trang 51–62 · Sếp đọc câu hỏi cho Peter, Peter trả lời miệng, Sếp gõ lại câu trả lời → bấm <b>Chấm</b> để xem đúng/thiếu và đáp án.</div></header>
+<nav id="nav"></nav>
+<main id="app"></main>
+<script>
+/* k = các ý chính cần có (mỗi ý là danh sách từ khoá, khớp 1 từ là được ý đó). open = câu mở, không có đáp án duy nhất. */
+const SECTIONS=[
+{id:'guide',t:'🧑‍🏫 Unit này dạy gì?'},
+{id:'youngest',t:'1. The Youngest (tr.51–52)',intro:'Bài thơ của Michael Rosen: cậu út trong nhà bị bố, mẹ, anh trai cùng bắt dọn “fluff” (bụi bông) dưới gầm giường – dù gầm giường anh cũng bẩn. Cuối bài cậu bực tức hét lên.',
+ qs:[
+ {q:'Who are the people in the poem?',vi:'Trong bài thơ có những ai?',why:'Nhận biết nhân vật – nền tảng để đọc diễn cảm theo vai.',k:[['brother'],['mum','mother'],['father','dad'],['narrator','youngest',' i ','me','boy']],a:'The narrator (the youngest child), his brother, Mum and Father.'},
+ {q:'What do they want the narrator to do?',vi:'Mọi người muốn cậu bé làm gì?',why:'Tìm chi tiết trong bài.',k:[['clear','clean','tidy'],['fluff','dust'],['bed']],a:'They want him to clear the fluff out from under his bed.'},
+ {q:'Do you feel sorry for anyone in this poem? Who and why?',vi:'Con có thấy thương ai trong bài không? Ai, vì sao?',why:'Câu thảo luận (Talk about) – không có 1 đáp án; cần Ý KIẾN + LÝ DO.',open:true,k:[['narrator','youngest','boy','him','he','little'],['because','as','since'],['everyone','all','brother','unfair','fair','ganged','telling','blame']],a:'Yes, I feel sorry for the narrator because everyone in the family keeps telling him to clear the fluff, and nobody listens when he says his brother’s bed is dusty too.'},
+ {q:'Was it fair that everyone kept asking the narrator to clear the fluff?',vi:'Mọi người cứ bắt cậu dọn như vậy có công bằng không?',why:'Đánh giá + dẫn chứng từ bài.',open:true,k:[['not fair','unfair','fair'],['brother'],['too','also','his bed','fluff under his']],a:'No, it was not fair, because there was fluff under his brother’s bed too, but only the youngest was told to clean.'},
+ {q:'Is the poem funny? Which parts are funniest?',vi:'Bài thơ có buồn cười không? Đoạn nào buồn cười nhất?',why:'Cảm thụ – phải chỉ ra đúng dòng thơ.',open:true,k:[['yes','funny','no'],['what','puffed','shuttup','stinks','rule','fluff','repeat']],a:'Yes. The funniest parts are when he says “What?” as if he can’t hear, when the brother gets “all puffed up”, and the ending “Shuttup stinks, YOU CAN’T RULE MY LIFE.”'},
+ {q:'Is the poem realistic?',vi:'Bài thơ có giống đời thật không?',why:'Liên hệ thực tế.',open:true,k:[['yes','realistic','real','no'],['family','brother','sister','happen','parents','home']],a:'Yes, it is realistic – in many families the youngest child gets told off by everyone, and brothers and sisters argue like this.'},
+ {q:'Why is the narrator so cross at the end? Would you be cross?',vi:'Vì sao cuối bài cậu bé tức giận? Con có tức không?',why:'Suy luận cảm xúc nhân vật (inference).',open:true,k:[['everyone','all','brother','bossy','telling','rule'],['unfair','fair','not listening','listen','too']],a:'He is cross because everyone, even his brother, is bossing him around and nobody listens that his brother’s bed is dusty too. Yes, I would be cross because it is unfair.'},
+ {q:'What else could the narrator have said at the end? Make a new ending.',vi:'Cậu bé có thể nói gì khác ở cuối? Nghĩ đoạn kết mới.',why:'Sáng tạo – phải giữ lời thoại trong “ ”.',open:true,k:[['“','"','said','say']],a:'Example: So I say, “OK, I’ll clear my fluff… if HE clears his!” And Mum says, “That’s fair.”'},
+ {q:'Has anything like this happened in your family? Tell about it.',vi:'Chuyện tương tự có xảy ra ở nhà mình không? Kể lại.',why:'Nói thành câu chuyện (oral storytelling) – chuẩn bị cho viết.',open:true,k:[['i ','my','we'],['when','once','one day','because']],a:'Example: Once my mum told me to tidy my toys, but my brother had left his toys there too…'}
+ ]},
+{id:'faulkner',t:'2. Meeting Mr Faulkner (tr.53–54)',intro:'Trích “Goggle-Eyes” (Anne Fine). Kitty (người kể “I”) và chị Jude gặp ông Gerald Faulkner – bạn trai của mẹ. Jude thích ngay vì hộp sô-cô-la, Kitty im lặng không thích ông. Bài dạy: góc nhìn người kể, suy luận, động từ mạnh, trạng từ.',
+ qs:[
+ {q:'Before reading: Who are the characters? What do you think the story is about?',vi:'Trước khi đọc: nhìn tranh, nhân vật là ai? Đoán câu chuyện.',why:'Dự đoán (prediction).',open:true,k:[['jude','kitty','girl','sister'],['gerald','faulkner','man'],['meet','chocolate','present','first time']],a:'The characters are Jude, Kitty and Mr Gerald Faulkner. It is about the girls meeting him for the first time – he brings chocolates.'},
+ {q:'a) Whose viewpoint is the story told from?',vi:'Câu chuyện kể theo góc nhìn của ai?',why:'Viewpoint – người kể ngôi thứ nhất “I”.',k:[['kitty']],a:'Kitty’s viewpoint (she is the narrator, “I”).'},
+ {q:'b) Write a sentence from the text that tells us Jude is very pleased with the chocolates.',vi:'Chép câu cho thấy Jude rất thích hộp sô-cô-la.',why:'Tìm dẫn chứng (quote) – kỹ năng câu 2 điểm.',k:[['eyes widen','saucers','clutching','booty','rushed upstairs']],a:'“I saw Jude’s eyes widen to saucers.” (also: “Jude rushed upstairs, clutching her booty to her chest.”)'},
+ {q:'c) Why do you think Kitty doesn’t speak to Gerald?',vi:'Vì sao Kitty không nói chuyện với Gerald?',why:'Suy luận (inference).',open:true,k:[['like','want','dislike','not happy','don\'t','doesn\'t'],['mum','mother','boyfriend','dad','father','stranger','new']],a:'She doesn’t like him and doesn’t want him to be Mum’s new boyfriend, so she tries to make him feel uncomfortable with her silence.'},
+ {q:'d) What does Gerald do when Kitty does not talk to him?',vi:'Khi Kitty không nói, Gerald làm gì?',why:'Chi tiết trong bài.',k:[['turn','swivel','away'],['picture','photo','wall'],['not embarrassed','calm','didn\'t mind','not mind']],a:'He isn’t embarrassed. He swivels away to look at the pictures on the wall and peers closely at a photo of Kitty as a toddler.'},
+ {q:'e) How would you have felt if you had been Gerald?',vi:'Nếu là Gerald con cảm thấy thế nào?',why:'Đặt mình vào nhân vật (empathy).',open:true,k:[['felt','feel','sad','awkward','embarrassed','nervous','upset','uncomfortable'],['because','as']],a:'I would have felt awkward and a bit sad because Kitty was ignoring me.'},
+ {q:'f) Write a sentence from the text that tells us the cat likes Gerald.',vi:'Chép câu cho thấy con mèo thích Gerald.',why:'Tìm dẫn chứng.',k:[['rubbing','trouser','purring','loved him','known and loved']],a:'“Floss padded in … and started rubbing up against his trouser legs as if she’d known and loved him all her life.”'},
+ {q:'g) Why does Gerald call the cat Buster?',vi:'Vì sao Gerald gọi con mèo là Buster?',why:'Suy luận ý đồ nhân vật.',k:[['name','know'],['ask','kitty','speak','talk','trick','make']],a:'He doesn’t know the cat’s name. He makes one up so he doesn’t have to ask Kitty – he is clever and doesn’t let her silence trick him.'},
+ {q:'h) Rewrite: “He tipped the enraptured Floss into Jude’s arms, and ambled past me with a nod.” using other words for enraptured and ambled.',vi:'Viết lại câu, thay “enraptured” và “ambled” bằng từ đồng nghĩa.',why:'Từ vựng – đồng nghĩa (synonyms).',k:[['delighted','happy','thrilled','overjoyed','blissful','very happy','joyful'],['strolled','walked slowly','wandered','sauntered','walked']],a:'He tipped the delighted Floss into Jude’s arms, and strolled past me with a nod.'},
+ {q:'i) Find three sentences with powerful verbs. Underline the verbs.',vi:'Tìm 3 câu có động từ mạnh, gạch chân động từ.',why:'Powerful verbs – cũng là điểm Vocabulary khi viết.',k:[['sidled','shifted','swivelled','peered','padded','scooping','rushed','clutching','thundering','tipped','ambled','glance']],a:'“I sidled out of the shadow.” · “He simply swivelled away…” · “Jude came thundering downstairs.” (others: peered, padded, scooping, ambled, rushed)'},
+ {q:'j) What do you think Kitty is like? Write a paragraph to describe her.',vi:'Kitty là người thế nào? Viết 1 đoạn tả.',why:'Tả tính cách bằng dẫn chứng (PEE: Point–Evidence–Explain).',open:true,k:[['stubborn','quiet','clever','suspicious','rude','shy','unfriendly','observant','jealous'],['because','for example','when'],['silence','speak','pretended','notice']],a:'Kitty is stubborn and suspicious. For example, she pretends she hasn’t noticed Gerald’s hand and stays silent to make him uncomfortable. She is also clever and observant because she notices that he knows which door leads to the kitchen.'},
+ {q:'k) Why does Kitty think Gerald has been to their house before?',vi:'Vì sao Kitty nghĩ Gerald đã từng đến nhà?',why:'Tìm chi tiết cuối bài.',k:[['door'],['kitchen']],a:'Because he knew which door led into the kitchen.'},
+ {q:'l) Do you think Kitty will make friends with Gerald in the end? Why?',vi:'Cuối cùng Kitty có làm bạn với Gerald không? Vì sao?',why:'Dự đoán có lý do.',open:true,k:[['yes','no','maybe','think'],['because','as']],a:'I think yes, because Gerald is patient and clever, the cat and Jude already like him, and he gave chocolates that Kitty loves.'}
+ ]},
+{id:'adverbs',t:'3. Adverbs (tr.55)',intro:'Adverb (trạng từ) thêm chi tiết cho động từ: làm THẾ NÀO. Adverbial phrase = cả cụm từ làm việc của trạng từ (vd “clutching her booty to her chest”).',
+ qs:[
+ {q:'1a) Find the adverb and its verb: He did glance at me briefly.',vi:'Tìm trạng từ + động từ.',why:'Nhận biết adverb – Peter đang 🔴 phần từ loại.',k:[['briefly'],['glance']],a:'Adverb: briefly · Verb: glance'},
+ {q:'1b) He swivelled away as though he wanted to inspect the pictures on the walls.',vi:'Tìm cụm trạng từ + động từ.',why:'Adverbial phrase.',k:[['as though'],['swivelled']],a:'Adverbial phrase: “as though he wanted to inspect the pictures on the walls” (and “away”) · Verb: swivelled'},
+ {q:'1c) He peered closely at a photo of me as a toddler.',vi:'Tìm trạng từ + động từ.',why:'',k:[['closely'],['peered']],a:'Adverb: closely · Verb: peered'},
+ {q:'1d) “What a face!” he said admiringly.',vi:'Tìm trạng từ + động từ.',why:'',k:[['admiringly'],['said']],a:'Adverb: admiringly · Verb: said'},
+ {q:'2a) Make the adverb more interesting: “I forgot my packed lunch,” said Samir sadly.',vi:'Thay “sadly” bằng trạng từ hay hơn.',why:'Chọn từ (word choice).',k:[['miserably','gloomily','glumly','tearfully','sorrowfully','unhappily','dejectedly']],a:'“I forgot my packed lunch,” said Samir miserably. (glumly / tearfully)'},
+ {q:'2b) Mara walked away quickly.',vi:'Thay “quickly”.',why:'',k:[['briskly','rapidly','hastily','hurriedly','swiftly','speedily']],a:'Mara walked away briskly. (hurriedly / swiftly)'},
+ {q:'3a) Add an adverbial phrase: I ran down the road.',vi:'Thêm cụm trạng từ.',why:'Mở rộng câu – phát triển ý.',k:[['as fast as','like','with','before','after','because','in','towards','without','as if']],a:'I ran down the road as fast as my legs could carry me.'},
+ {q:'3b) Dean started laughing.',vi:'Thêm cụm trạng từ.',why:'',k:[['like','so','with','until','loudly','as if','at','when','because']],a:'Dean started laughing so hard that tears rolled down his cheeks.'}
+ ]},
+{id:'sva',t:'4. Subject-verb agreement (tr.56)',intro:'Chủ ngữ số ít → động từ số ít (is/was/eats); chủ ngữ số nhiều → động từ số nhiều (are/were/eat). Object = đối tượng nhận hành động.',
+ qs:[
+ {q:'1a) Correct it: My hamster are eating.',vi:'Sửa động từ cho hợp chủ ngữ.',why:'Ngữ pháp = 7 điểm trong bài viết.',k:[['hamster is eating']],a:'My hamster is eating.'},
+ {q:'1b) The children is playing.',vi:'',why:'children là số nhiều (dù không có “s”).',k:[['children are playing']],a:'The children are playing.'},
+ {q:'1c) I are tired.',vi:'',why:'',k:[['i am tired','i\'m tired']],a:'I am tired.'},
+ {q:'2a) Subject, verb, object: I ate the cake.',vi:'Chủ ngữ – động từ – tân ngữ.',why:'',k:[['subject'],['i'],['ate'],['cake']],a:'Subject: I · Verb: ate · Object: the cake'},
+ {q:'2b) The boys were wearing sports clothing.',vi:'',why:'',k:[['boys'],['wearing'],['sports clothing','clothing']],a:'Subject: The boys · Verb: were wearing · Object: sports clothing'},
+ {q:'2c) Miss Beckson was angry with Class 2.',vi:'',why:'Câu này động từ là “was” (+ angry). “Class 2” đi sau “with”.',k:[['beckson'],['was']],a:'Subject: Miss Beckson · Verb: was (angry) · Object: Class 2 (the people she was angry with)'}
+ ]},
+{id:'eleven',t:'5. Eleven Years Old (tr.57–58)',intro:'Bài thơ của Dionne Brand: cô bé 11 tuổi phải làm ruộng giúp bà, ước được đi học khi thu hoạch xong. So sánh với The Youngest: cả hai đều có “vấn đề” trong gia đình.',
+ qs:[
+ {q:'a) What crops and animals are kept on the farm?',vi:'Trang trại có cây trồng và con vật gì?',why:'Tìm chi tiết.',k:[['yam'],['goat']],a:'Yams (the crop) and goats.'},
+ {q:'b) Why does the narrator have to work on the farm?',vi:'Vì sao cô bé phải làm ruộng?',why:'',k:[['old enough','grandmother','eleven'],['extra hands','need','help','young','strong']],a:'Her grandmother says she is old enough, young and strong, and they need extra hands to tend the crop and feed the goats.'},
+ {q:'c) How does the narrator feel about working on the farm? What would she rather be doing?',vi:'Cô bé cảm thấy thế nào? Cô thích làm gì hơn?',why:'Suy luận cảm xúc.',k:[['sad','unhappy','not happy','tired','doesn\'t like','does not like','don\'t like','bored','hate'],['school']],a:'She doesn’t enjoy it (“this ungrateful land”) – she would rather go to school.'},
+ {q:'d) What does “your mind won’t rust” mean?',vi:'“Đầu óc con sẽ không bị gỉ” nghĩa là gì?',why:'Hiểu ngôn ngữ hình ảnh (metaphor).',k:[['forget','stop working','stay sharp','still work','not get worse','keep','learn']],a:'Her brain will stay sharp – she won’t forget things or stop learning even if she misses school for a while.'},
+ {q:'e) How is the narrator’s life similar to yours? How is it different?',vi:'Cuộc sống cô bé giống/khác con thế nào?',why:'So sánh (compare & contrast).',open:true,k:[['similar','same','both','like'],['different','but','however','school']],a:'Similar: we both live with family and have jobs to do. Different: I go to school every day, but she has to work on the farm and can only go to school after the harvest.'},
+ {q:'f) Two things that are similar about The Youngest and Eleven Years Old.',vi:'2 điểm giống nhau của 2 bài thơ.',why:'',k:[['problem','family','i ','first person','narrator','child'],['told','tell','grandmother','mum','adult','what to do','speech','says']],a:'Both are about a problem a child has; both are told by “I”; in both an adult in the family tells the child what to do (with speech: “says”).'},
+ {q:'g) Two things that are different in the two poems.',vi:'2 điểm khác nhau.',why:'',k:[['funny','serious','sad'],['angry','country','farm','school','fluff','short','long','rhyme']],a:'The Youngest is funny and angry; Eleven Years Old is quiet and serious/sad. The Youngest is about clearing fluff at home; Eleven Years Old is about working on a farm instead of going to school.'},
+ {q:'Which poem do you prefer and why? (Listening & speaking)',vi:'Con thích bài nào hơn, vì sao?',why:'Nêu ý kiến có lý do – chuẩn bị trình diễn.',open:true,k:[['youngest','eleven'],['because','as']],a:'I prefer The Youngest because it is funny and I can act out the different voices.'}
+ ]},
+{id:'newboy',t:'6. The New Boy (tr.60–61)',intro:'Trích “Kamla and Kate” (Jamila Gavin). Amrik từ làng quê Ấn Độ sang Anh, không biết tiếng Anh. Kamla nói tiếng Hindi giúp cậu. Cậu bối rối vì không thấy đất, bầu trời, ruộng, giếng nước.',
+ qs:[
+ {q:'a) What language does Amrik speak?',vi:'Amrik nói tiếng gì?',why:'',k:[['hindi']],a:'Hindi.'},
+ {q:'b) Why does Amrik sit down “rather awkwardly” at the table?',vi:'Vì sao cậu ngồi lóng ngóng?',why:'Suy luận từ chi tiết.',k:[['ground','floor','cross-legged','cross legged'],['india','village','mango','before','used to','not used']],a:'Because at his village school in India the children sat cross-legged on the ground under the mango tree, so he isn’t used to sitting at a table.'},
+ {q:'c) Why is Amrik puzzled and frightened?',vi:'Vì sao cậu bối rối và sợ hãi?',why:'',k:[['concrete','hard','earth','ground'],['sky','grey','buildings','sun'],['new','different','england','city','strange']],a:'Everything is different from India: there is concrete instead of brown earth, he can hardly see the sky between tall buildings, it is grey, and he can’t see fields, fruit trees or wells.'},
+ {q:'d) Three differences between England and Amrik’s part of India.',vi:'3 điểm khác nhau giữa Anh và quê Amrik.',why:'',k:[['concrete','earth','ground'],['sky','grey','buildings','sun'],['shop','field','wheat','rice','tree','well','shoes']],a:'1) England has hard concrete, India has brown earth. 2) In England the sky is grey and hidden by buildings; in India the sky and sun are all around. 3) In England food is bought in shops; in India it grows in fields and fruit trees, and water comes from wells. (Also: shoes and socks; desks instead of the ground.)'},
+ {q:'e) Why did everyone laugh and clap when Amrik spoke?',vi:'Vì sao mọi người cười và vỗ tay khi Amrik nói?',why:'Hiểu cảm xúc tích cực (không phải chê cười).',k:[['english','first','tried','try','repeat','names','our table'],['happy','proud','pleased','well done','friendly','welcome']],a:'They were pleased and proud of him because he tried to say their names and “Our table!” in English for the first time – they were welcoming him, not laughing at him.'},
+ {q:'f) How does Kamla help Amrik on his first day?',vi:'Kamla giúp Amrik thế nào?',why:'',k:[['hindi','language','talk','explain'],['table','introduce','names','playground','playtime','shops','city']],a:'She speaks Hindi to him, takes him to their table, introduces the other children, takes him into the playground and explains that in the city food is bought in shops.'},
+ {q:'g) The writer moved from India to Britain as a child. How might this have influenced her writing?',vi:'Tác giả cũng từng chuyển từ Ấn Độ sang Anh – điều này ảnh hưởng thế nào đến truyện?',why:'Hiểu tác giả (author’s experience).',open:true,k:[['know','knew','remember','experience','own','felt','feel'],['real','realistic','how','like amrik','new']],a:'She probably remembered how she felt when she arrived – confused and frightened – so she could describe Amrik’s feelings and the differences very realistically.'},
+ {q:'Paragraphs: Why did the writer start each new paragraph? (8 paragraphs)',vi:'Vì sao tác giả xuống đoạn ở mỗi chỗ?',why:'⭐ RẤT QUAN TRỌNG: Structure = 7/25 điểm bài viết. 2 lý do: chuyện mới xảy ra / người mới nói.',k:[['new speaker','someone speaks','speaks','talking','speech'],['something new','happens','new event','time','playtime','place']],a:'1 Kamla and Kate took Amrik… – opening, at the table. 2 Kamla pointed… – something new happens (introductions). 3 “This is Kate…” – Kamla speaks. 4 Amrik looked solemnly… – Amrik speaks. 5 At playtime… – new time/place. 6 “Kamla, where is the earth?” – Amrik speaks. 7 “We live in a city…” – Kamla speaks. 8 “Where are the water wells?” – Amrik speaks again.'},
+ {q:'Write a new paragraph for the end of the story.',vi:'Viết 1 đoạn kết mới cho truyện.',why:'Viết tiếp truyện – đúng dạng Paper 2 của bài thi.',open:true,k:[['amrik','kamla','kate'],['“','"'],['felt','smiled','happy','better','water','tap','fountain']],a:'Kamla took Amrik’s hand and led him to the water fountain. “Look, Amrik! The water comes from here,” she said with a smile. Amrik pressed the button and cool water splashed onto his face. For the first time that day, he laughed.'}
+ ]},
+{id:'spell',t:'7. Spelling ou / ough (tr.61–62)',intro:'Cùng một cụm chữ (ou, ough) có nhiều cách đọc khác nhau. Học theo nhóm âm.',
+ qs:[
+ {q:'ou words in The New Boy – group them by sound.',vi:'Tìm từ có “ou” trong truyện, xếp nhóm theo âm.',why:'',k:[['ground','around','out','our'],['could'],['you'],['country']],a:'/aʊ/ (như “cow”): ground, playground, around, out, our, plough · /ʊ/: could · /uː/: you · /ʌ/: countryside'},
+ {q:'Which word in The New Boy has “ough”?',vi:'Từ nào trong truyện có “ough”?',why:'',k:[['plough']],a:'plough (“Can oxen plough this hard ground?”)'},
+ {q:'Group these ough words by sound: cough bought ought rough thought borough bough through dough drought enough thorough',vi:'Xếp nhóm theo âm “ough”.',why:'Chính tả – Peter 🔴 phần từ dài.',k:[['cough'],['bought','ought','thought'],['rough','enough'],['dough'],['bough','drought'],['through'],['borough','thorough']],a:'“off”: cough · “or”: bought, ought, thought · “uff”: rough, enough · “oh”: dough · “ow”: bough, drought · “oo”: through · “uh”: borough, thorough'}
+ ]},
+{id:'write',t:'8. Writing (tr.59, 62)',intro:'Hai bài viết của unit: (1) Thơ về một vấn đề, (2) Văn ≥ 4 đoạn: “Nếu con là Amrik”.',
+ qs:[
+ {q:'Poem plan: Which problem will you write about? (scared / sad / something went wrong / worried)',vi:'Con chọn vấn đề gì để viết thơ?',why:'Lên ý trước khi viết.',open:true,k:[['scared','sad','wrong','worried','problem','lost','broke','forgot']],a:'Example: The time I lost my ski glove at the top of the mountain.'},
+ {q:'Which type of poem? Like The Youngest (talking, funny) or Eleven Years Old (quiet, serious)?',vi:'Chọn kiểu thơ nào?',why:'',open:true,k:[['youngest','eleven','talking','funny','serious','speech']],a:'Like The Youngest – with people talking (“ ”) and a funny angry ending.'},
+ {q:'Amrik writing – How would you feel? How would you want people to treat you? What might go well? What might be difficult?',vi:'4 câu lên ý cho bài “Nếu con là Amrik”.',why:'Mỗi câu = 1 đoạn → đủ 4 đoạn!',open:true,k:[['feel','scared','nervous','lonely','excited','confused'],['kind','help','friend','patient','slowly','smile'],['well','good','make friends','learn','play'],['difficult','hard','language','understand','food','lonely']],a:'P1 Feelings: nervous, confused, lonely. P2 How to be treated: kindly, someone to explain slowly and play with me. P3 What might go well: making a friend, learning new words, sport/drawing. P4 Difficult: not understanding lessons, different food and weather.'}
+ ]},
+{id:'report',t:'📊 Kết quả'}
+];
+
+const KEY='peter_u5_ask';let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+/* gửi về Sheet "Peter Writing Results" giống game Ski Trip */
+const FORM_ID="1FAIpQLSfZQCNili12PT0N9Mxpc4moQX84ayu6DTfsCFBBKTsTc7znWA",ENTRY="1838802896";
+function send(o){o.when=new Date().toISOString();o.game='u5-ask';const fd=new URLSearchParams();fd.append('entry.'+ENTRY,JSON.stringify(o));fetch('https://docs.google.com/forms/d/e/'+FORM_ID+'/formResponse',{method:'POST',mode:'no-cors',body:fd}).catch(()=>{});}
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const norm=s=>' '+s.toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9'“"\s-]/g,' ').replace(/\s+/g,' ')+' ';
+
+function grade(q,ans){const t=norm(ans);const hit=q.k.map(g=>g.some(w=>t.includes(w.toLowerCase().trim()===w.toLowerCase()&&w.length<4?' '+w.toLowerCase()+' ':w.toLowerCase())));
+ const n=hit.filter(Boolean).length;return {hit,n,total:q.k.length,pct:q.k.length?n/q.k.length:1};}
+
+function guide(){return `<div class="card teach"><h2>🧑‍🏫 Unit 5 muốn dạy con điều gì?</h2>
+<p><b>Chủ đề “The only problem is …”</b>: các bài thơ và truyện đều kể về <b>một vấn đề</b> của một đứa trẻ – bị cả nhà sai bảo (The Youngest), phải nghỉ học làm ruộng (Eleven Years Old), không thích bạn trai mới của mẹ (Meeting Mr Faulkner), chuyển đến đất nước mới không biết tiếng (The New Boy).</p>
+<table><tr><th>Kỹ năng</th><th>Con cần làm được</th><th>Vì sao quan trọng</th></tr>
+<tr><td>📖 Đọc hiểu & suy luận</td><td>Trả lời “vì sao”, nhân vật cảm thấy gì, <b>chép câu làm dẫn chứng</b></td><td>Câu 2 điểm trong bài thi (Peter đang 🔴)</td></tr>
+<tr><td>👀 Viewpoint</td><td>Biết truyện kể theo góc nhìn ai (Kitty = “I”)</td><td>Viết truyện ngôi thứ nhất nhất quán</td></tr>
+<tr><td>⚡ Adverbs & adverbial phrases</td><td>Tìm và dùng trạng từ / cụm trạng từ (briefly, as fast as…)</td><td>Điểm Vocabulary + mở rộng câu</td></tr>
+<tr><td>🔗 Subject-verb agreement</td><td>is/are, was/were đúng chủ ngữ; nhận biết subject–verb–object</td><td>Grammar = 7/25 điểm</td></tr>
+<tr><td>🧱 Paragraphs</td><td>Xuống đoạn khi <b>chuyện mới xảy ra</b> hoặc <b>người mới nói</b></td><td>Structure = 7/25 điểm – lỗi lớn nhất của Peter</td></tr>
+<tr><td>🔤 Spelling ou / ough</td><td>Một cụm chữ – nhiều cách đọc</td><td>Spelling 3 điểm</td></tr>
+<tr><td>🎤 Nói & trình diễn</td><td>Đọc thơ theo vai, diễn cảm, nêu lý do thích bài nào</td><td>Tự tin, hiểu nhịp câu</td></tr>
+<tr><td>✍️ Viết</td><td>Thơ về một vấn đề; văn ≥ 4 đoạn “nếu con là Amrik”; viết nháp → đọc to → sửa</td><td>Đúng dạng bài thi</td></tr></table>
+<h3>💡 Cách hỏi bài hiệu quả (10–15 phút/lần)</h3>
+<ol><li><b>Đọc to cùng con</b> bài thơ/truyện trước (bố mẹ đọc 1 vai, con đọc 1 vai).</li>
+<li>Hỏi bằng tiếng Anh, con <b>trả lời miệng thành câu đầy đủ</b> (“Kitty doesn’t speak because…”), không trả lời 1 từ.</li>
+<li>Câu “why/how” luôn hỏi thêm: <i>“How do you know? Show me in the text.”</i> → con chỉ vào dòng trong sách.</li>
+<li>Sếp gõ lại câu con nói → bấm <b>Chấm</b>. Thấy 🟠 thì hỏi gợi ý thêm 1 lần, rồi mới mở đáp án.</li>
+<li>Mỗi lần chỉ làm <b>1 phần</b>. Khen 2 điều, sửa 1 điều.</li></ol>
+<h3>🗓️ Gợi ý 6 buổi</h3>
+<ol><li>The Youngest – đọc theo vai + câu hỏi thảo luận</li><li>Meeting Mr Faulkner a–f</li><li>Mr Faulkner g–l + Adverbs</li><li>Subject-verb agreement + Eleven Years Old</li><li>The New Boy + Paragraphs ⭐</li><li>Spelling ough + lên ý bài viết (rồi viết trong app Ski Trip)</li></ol>
+<p>✅ Câu có nhãn <span class="pill">câu mở</span> không có 1 đáp án duy nhất: máy chấm xem con có đủ <b>ý kiến + lý do/dẫn chứng</b> chưa; đáp án là bài mẫu để tham khảo.</p></div>`;}
+
+function section(sec){const done=sec.qs.filter((q,i)=>S[sec.id+i]).length;
+ return `<div class="card teach"><h2>${sec.t}</h2><p>${sec.intro}</p><div class="bar"><i style="width:${done/sec.qs.length*100}%"></i></div><small>Đã hỏi ${done}/${sec.qs.length} câu</small></div>`+
+ sec.qs.map((q,i)=>{const id=sec.id+i,prev=S[id];return `<div class="card q"><h3>${esc(q.q)} ${q.open?'<span class="pill">câu mở</span>':''}</h3>
+ ${q.vi?`<div class="ask">🇻🇳 ${esc(q.vi)}</div>`:''}${q.why?`<div class="why">🎯 ${esc(q.why)}</div>`:''}
+ <textarea id="t_${id}" placeholder="Gõ câu trả lời của Peter…">${prev?esc(prev.ans):''}</textarea>
+ <button class="btn" onclick="check('${sec.id}',${i})">✅ Chấm</button><button class="btn ghost" onclick="show('${sec.id}',${i})">📗 Xem đáp án</button>
+ <div class="res" id="r_${id}"></div></div>`;}).join('');}
+
+function check(sid,i){const sec=SECTIONS.find(s=>s.id===sid),q=sec.qs[i],id=sid+i;const ans=document.getElementById('t_'+id).value.trim();if(!ans)return;
+ const g=grade(q,ans);const lvl=g.pct>=.99?'good':g.pct>=.5?'part':'part';
+ const miss=q.k.map((grp,j)=>g.hit[j]?null:grp.slice(0,3).join(' / ')).filter(Boolean);
+ let msg=g.pct>=.99?'🎉 Đúng và đủ ý!':g.pct>=.5?'👍 Đúng một phần – còn thiếu ý.':'🟠 Chưa đúng ý chính – hỏi gợi ý thêm rồi thử lại.';
+ if(q.open&&g.pct>=.5)msg=g.pct>=.99?'🎉 Câu trả lời tốt: có ý kiến và lý do!':'👍 Có ý rồi – nhắc con thêm lý do / dẫn chứng (because… / in the text it says…).';
+ const words=ans.split(/\s+/).length;const extra=[];
+ if(/^[a-z]/.test(ans))extra.push('Viết hoa chữ cái đầu câu.');
+ if(words<4&&!['a','k'].includes(String(i)))extra.push('Nhắc con trả lời thành câu đầy đủ.');
+ if(q.why&&/dẫn chứng|quote|chép/i.test(q.vi+q.why)&&!/[“"]/.test(ans))extra.push('Câu này cần chép nguyên câu trong bài, có dấu “ ”.');
+ document.getElementById('r_'+id).innerHTML=`<div class="${lvl}"><b>${msg}</b> (${g.n}/${g.total} ý)${miss.length?`<br>💡 Gợi ý hỏi thêm về: <i>${esc(miss.join(' · '))}</i>`:''}${extra.length?'<br>✏️ '+extra.join(' '):''}</div><div class="model"><b>📗 Đáp án / Bài mẫu:</b><br>${esc(q.a)}</div>`;
+ S[id]={ans,pct:g.pct,d:new Date().toISOString().slice(0,10)};save();
+ send({type:'u5',part:sid,q:q.q.slice(0,80),ans,score:g.n+'/'+g.total});}
+function show(sid,i){const q=SECTIONS.find(s=>s.id===sid).qs[i];document.getElementById('r_'+sid+i).innerHTML+=`<div class="model"><b>📗 Đáp án / Bài mẫu:</b><br>${esc(q.a)}</div>`;}
+
+function report(){let rows='',tot=0,sum=0;SECTIONS.filter(s=>s.qs).forEach(s=>{const d=s.qs.map((q,i)=>S[s.id+i]).filter(Boolean);const p=d.length?Math.round(d.reduce((a,b)=>a+b.pct,0)/d.length*100):null;tot+=d.length;if(p!==null)sum+=p*d.length;
+ rows+=`<tr><td>${s.t}</td><td>${d.length}/${s.qs.length}</td><td>${p===null?'–':(p>=85?'🟢 ':p>=60?'🟡 ':'🔴 ')+p+'%'}</td></tr>`;});
+ const weak=[];SECTIONS.filter(s=>s.qs).forEach(s=>s.qs.forEach((q,i)=>{const r=S[s.id+i];if(r&&r.pct<.5)weak.push(`<li>${esc(q.q)} – <i>Peter: “${esc(r.ans)}”</i></li>`)}));
+ return `<div class="card"><h2>📊 Kết quả hỏi bài Unit 5</h2><table><tr><th>Phần</th><th>Đã hỏi</th><th>Mức đúng ý</th></tr>${rows}</table>
+ <p>Trung bình: <b>${tot?Math.round(sum/tot):0}%</b> trên ${tot} câu. 🟢 ≥85% · 🟡 60–84% · 🔴 &lt;60%</p>
+ <h3>🔁 Câu cần hỏi lại</h3><ul>${weak.join('')||'<li>Chưa có 🎉</li>'}</ul>
+ <p class="ask">Kết quả cũng tự gửi về Google Sheet “Peter Writing Results” để tối Chủ nhật tôi tổng hợp vào kế hoạch tuần.</p>
+ <button class="btn ghost" onclick="if(confirm('Xoá kết quả hỏi bài trên máy này?')){localStorage.removeItem(KEY);location.reload()}">🗑️ Làm lại từ đầu</button></div>`;}
+
+let CUR='guide';
+function go(id){CUR=id;document.getElementById('nav').innerHTML=SECTIONS.map(s=>`<button class="${s.id===id?'on':''}" onclick="go('${s.id}')">${s.t}</button>`).join('');
+ const s=SECTIONS.find(x=>x.id===id);document.getElementById('app').innerHTML=id==='guide'?guide():id==='report'?report():section(s);window.scrollTo(0,0);}
+go('guide');
+</script>
+<a href="../" aria-label="Back to Peter's World" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #5fd3b0;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)">🏠</a>
+</body>
+</html>

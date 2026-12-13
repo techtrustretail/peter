@@ -215,7 +215,7 @@ S.stars=S.stars||0;S.done=S.done||{};S.log=S.log||[];S.work=S.work||[];S.book=S.
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}document.getElementById('starBox').textContent='⭐ '+S.stars;}
 function star(n,where){const m=todayMission(),k=new Date().toDateString();if(m&&m.stop===where&&!(S.mdone||{})[k]){S.mdone=S.mdone||{};S.mdone[k]=1;setTimeout(()=>{alert('🎉 Today\'s mission complete! +3 ⭐');},300);S.stars+=3;send({type:'mission',stop:where});}S.stars+=n;S.done[where]=(S.done[where]||0)+1;save();}
 /* Auto-send to the parents' private Google Form → Sheet "Peter Writing Results". Fill FORM_ID + ENTRY to switch on. */
-const FORM_ID="", ENTRY="";
+const FORM_ID="1FAIpQLSfZQCNili12PT0N9Mxpc4moQX84ayu6DTfsCFBBKTsTc7znWA", ENTRY="1838802896";
 S.outbox=S.outbox||[];S.moods=S.moods||[];
 function send(o){o.when=new Date().toISOString();o.game='ski-u45';o.week=WEEK.week;S.outbox.push(JSON.stringify(o));save();flush();}
 function flush(){if(!FORM_ID||!ENTRY||!S.outbox.length||!navigator.onLine)return;const batch=S.outbox.slice();const fd=new URLSearchParams();fd.append('entry.'+ENTRY,batch.join('\n'));

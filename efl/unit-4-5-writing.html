@@ -45,6 +45,13 @@ textarea.long{min-height:320px}
 .stormy{font-size:46px}
 table{border-collapse:collapse;width:100%}td,th{border:1px solid #ddd;padding:6px;text-align:left;font-size:15px}
 .pill{display:inline-block;background:var(--mint);border-radius:10px;padding:2px 8px;margin:2px;font-size:15px}
+.lab{background:#fff6fb;border:3px solid var(--pink);border-radius:18px;padding:12px;margin:10px 0}
+.labone{border-top:2px dashed #f3c1d8;padding-top:8px;margin-top:8px}
+.slot{margin:6px 0}.chip{border:2px solid var(--mint2);background:#fff;border-radius:12px;padding:6px 10px;margin:3px;font-family:inherit;font-size:16px;cursor:pointer}
+.chip.on{background:var(--mint2);font-weight:bold}
+.orig{color:#8a7a70}.new{font-size:20px}mark{background:#ffe58a;border-radius:4px;padding:0 3px}
+.bk{background:#fff;border-left:6px solid var(--mint2);border-radius:10px;padding:8px 12px;margin:8px 0}
+@media print{header,.btn,.map{display:none}}
 </style>
 </head>
 <body>
@@ -67,6 +74,7 @@ const STOPS=[
  {id:'poem',ic:'🎵',t:'6. Problem Poem Peak',d:'Write your own poem',vi:'Viết thơ (Unit 5)'},
  {id:'story',ic:'⛰️',t:'7. Story Mountain',d:'5-part story',vi:'Viết truyện 5 phần (Unit 4)'},
  {id:'long',ic:'⏱️',t:'8. Big Exam Run',d:'30-minute long writing',vi:'Viết dài như bài thi'},
+ {id:'book',ic:'📒',t:'My Sentence Book',d:'All my best sentences',vi:'Sổ câu hay của con'},
  {id:'parent',ic:'👨‍👩‍👦',t:'Parents’ corner',d:'Progress + Peter’s writing',vi:'Góc bố mẹ'}
 ];
 
@@ -192,7 +200,7 @@ Peter`;
 /* ================= STORAGE ================= */
 const KEY='peter_u45_ski';
 let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){}
-S.stars=S.stars||0;S.done=S.done||{};S.log=S.log||[];S.work=S.work||[];
+S.stars=S.stars||0;S.done=S.done||{};S.log=S.log||[];S.work=S.work||[];S.book=S.book||[];
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}document.getElementById('starBox').textContent='⭐ '+S.stars;}
 function star(n,where){S.stars+=n;S.done[where]=(S.done[where]||0)+1;save();}
 function logSkill(skill,ok){S.log.push({skill,ok,d:new Date().toISOString().slice(0,10)});save();}
@@ -216,7 +224,7 @@ function findSounds(t){const ws=words(t.toLowerCase());return [...new Set(ws.fil
 function simile(t){return /\blike an? \w+|\bas \w+ as\b/i.test(t);}
 
 /* Common checks → list of {ok,en,vi} */
-function basicChecks(t,{past=false}={}){
+function basicChecks(t,{past=false}={}){CUR_TEXT=t;CUR_PAST=past;
  const out=[];const ss=sentences(t);
  const badCap=ss.filter(s=>/^[“"]?[a-z]/.test(s));
  out.push(badCap.length?{ok:false,en:'Start every sentence with a CAPITAL letter: “'+esc(badCap[0].slice(0,30))+'…”',vi:'Viết hoa chữ cái đầu câu.'}:{ok:true,en:'Capital letters at the start ✔',vi:'Viết hoa đầu câu đúng.'});
@@ -235,10 +243,78 @@ function showChecks(list,box){
  box.innerHTML=`<div class="fb ${happy?'good':'try'}"><b>${happy?'🎉 Super! Stormy is proud!':'💪 Nearly! Fix the orange things.'}</b> (${good}/${all})<ul class="tick">${list.map(x=>`<li>${x.ok?'✅':'🟠'} ${x.en} <span class="vi">${x.vi}</span></li>`).join('')}</ul></div>`;
  return happy;
 }
-function modelBox(txt,title='📗 Model answer / Bài mẫu'){return `<div class="model"><h4>${title}</h4><div style="white-space:pre-wrap">${esc(txt)}</div><button class="btn ghost" onclick="say(this.previousElementSibling.textContent)">🔊 Listen</button></div>`;}
+function modelBox(txt,title='📗 Model answer / Bài mẫu'){setTimeout(renderLabs,0);return `<div class="uplab"></div><div class="model"><h4>${title}</h4><div style="white-space:pre-wrap">${esc(txt)}</div><button class="btn ghost" onclick="say(this.previousElementSibling.textContent)">🔊 Listen</button></div>`;}
 
 /* ================= ROUTER ================= */
-function go(id){window.scrollTo(0,0);({home,quiz,short,vocab,conn,idea,poem,story,long,parent}[id])();}
+/* ================= UPGRADE LAB + SENTENCE BOOK ================= */
+const UP={
+ said:{t:'verb',o:['whispered','shouted','giggled']},says:{t:'verb',o:['whispers','shouts','giggles']},
+ went:{t:'verb',o:['dashed','wandered','zoomed']},ran:{t:'verb',o:['raced','dashed','sprinted']},
+ walked:{t:'verb',o:['strolled','tiptoed','marched']},looked:{t:'verb',o:['peered','stared','glanced']},
+ got:{t:'verb',o:['grabbed','found','received']},ate:{t:'verb',o:['gobbled','munched','nibbled']},
+ cried:{t:'verb',o:['wailed','sobbed','howled']},fell:{t:'verb',o:['tumbled','slipped','crashed']},
+ took:{t:'verb',o:['grabbed','snatched','picked up']},came:{t:'verb',o:['arrived','rushed','crept']},
+ saw:{t:'verb',o:['spotted','noticed','spied']},made:{t:'verb',o:['created','built','baked']},
+ big:{t:'adjective',o:['enormous','gigantic','huge']},small:{t:'adjective',o:['tiny','teeny','miniature']},little:{t:'adjective',o:['tiny','teeny','miniature']},
+ good:{t:'adjective',o:['amazing','brilliant','wonderful']},nice:{t:'adjective',o:['delightful','lovely','charming']},
+ happy:{t:'adjective',o:['delighted','overjoyed','cheerful']},sad:{t:'adjective',o:['miserable','heartbroken','gloomy']},
+ scared:{t:'adjective',o:['terrified','frightened','petrified']},angry:{t:'adjective',o:['furious','cross','grumpy']},
+ cold:{t:'adjective',o:['freezing','icy','frosty']},hot:{t:'adjective',o:['blazing','boiling','scorching']},
+ bad:{t:'adjective',o:['terrible','awful','dreadful']},tasty:{t:'adjective',o:['delicious','yummy','mouth-watering']},
+ very:{t:'adverb',o:['extremely','incredibly','super']},fast:{t:'adverb',o:['quickly','rapidly','at top speed']},
+ 'and then':{t:'connective',o:['after that','suddenly','next']},then:{t:'connective',o:['next','after that','soon']},
+ so:{t:'connective',o:['and so','which meant','as a result']},but:{t:'connective',o:['yet','but luckily','but sadly']},
+ because:{t:'connective',o:['as','since','because']},also:{t:'connective',o:['as well','too','in addition']}
+};
+const PASTFIX={go:'went',goes:'went',see:'saw',sees:'saw',say:'said',says:'said',come:'came',comes:'came',take:'took',takes:'took',find:'found',finds:'found',run:'ran',runs:'ran',eat:'ate',eats:'ate',get:'got',gets:'got',give:'gave',gives:'gave',make:'made',makes:'made',is:'was',are:'were',has:'had',open:'opened',opens:'opened',try:'tried',tries:'tried',look:'looked',looks:'looked',walk:'walked',walks:'walked',want:'wanted',wants:'wanted',think:'thought',thinks:'thought',feel:'felt',feels:'felt'};
+const OPENERS=['Suddenly,','One frosty morning,','Without warning,','Slowly,'];
+const OPEN_LOW=['the','a','an','he','she','it','they','we','my','his','her','one','there','then','our','this'];
+const TYPE_IC={verb:'🏃 Verb',adjective:'🎨 Describing word',adverb:'⚡ How word',connective:'🔗 Connective',tense:'🕰️ Past tense?',opener:'🚪 Sentence opener'};
+let CUR_TEXT='',CUR_PAST=false,CUR_STOP='home',LABS=[];
+function capLike(src,w){return /^[A-Z]/.test(src)?w[0].toUpperCase()+w.slice(1):w;}
+function buildLab(sent,poemMode){
+ const toks=sent.split(/(\band then\b|[A-Za-z’']+)/i);const slots=[];let inQ=false;
+ toks.forEach((tk,i)=>{if(/[“"]/.test(tk))inQ=!inQ; if(i%2===0||slots.length>=5)return;const k=tk.toLowerCase();
+  if(CUR_PAST&&!inQ&&PASTFIX[k]&&!poemMode)slots.push({i,t:'tense',src:tk,o:[PASTFIX[k],tk],pick:-1});
+  else if(UP[k])slots.push({i,t:UP[k].t,src:tk,o:[tk,...UP[k].o.filter(x=>x!==k)].slice(0,4),pick:-1});});
+ const first=(sent.match(/^[“"]?([A-Za-z’']+)/)||[])[1]||'';
+ const hasOpen=/,/.test(sent.split(' ').slice(0,4).join(' '))||/^(suddenly|one|then|finally|first|after|when|later|meanwhile)/i.test(first);
+ const op=(!poemMode&&!hasOpen)?{t:'opener',o:['(no opener)',...OPENERS.slice(0,3)],pick:-1}:null;
+ return {sent,toks,slots,op};
+}
+function labText(L,mark){let toks=L.toks.slice();
+ L.slots.forEach(s=>{if(s.pick>=0){const w=s.o[s.pick];toks[s.i]=mark&&w!==s.src?'⟦'+capLike(s.src,w)+'⟧':capLike(s.src,w);}});
+ let out=toks.join('');
+ if(L.op&&L.op.pick>0){const fw=(out.match(/^[A-Za-z’']+/)||[''])[0];if(OPEN_LOW.includes(fw.toLowerCase()))out=fw.toLowerCase()+out.slice(fw.length);out=(mark?'⟦'+L.op.o[L.op.pick]+'⟧':L.op.o[L.op.pick])+' '+out;}
+ return out;}
+const hl=s=>esc(s).replace(/⟦(.*?)⟧/g,'<mark>$1</mark>');
+function renderLabs(){document.querySelectorAll('.uplab:not(.ready)').forEach(box=>{box.classList.add('ready');
+ const poemMode=CUR_STOP==='poem';const parts=poemMode?CUR_TEXT.split('\n').map(x=>x.trim()).filter(Boolean):sentences(CUR_TEXT);
+ let labs=parts.map(p=>buildLab(p,poemMode)).filter(l=>l.slots.length);
+ if(!labs.length&&!poemMode&&parts.length){const l=buildLab(parts[0],false);if(l.op)labs=[l];}
+ labs=labs.slice(0,3);
+ if(!labs.length){box.innerHTML='<div class="fb good">🌟 Your words are already strong! <span class="vi">Câu đã dùng từ hay, không cần nâng cấp.</span></div>';return;}
+ const base=LABS.length;LABS.push(...labs);
+ box.innerHTML=`<div class="lab"><h3>🧪 Upgrade Lab – make YOUR sentence shine</h3><div class="vi">Chọn từ con thích ở mỗi ô. Câu của con thay đổi ngay. Xong bấm “Save to my Sentence Book”.</div>`+
+  labs.map((L,j)=>{const id=base+j;const all=(L.op?[L.op]:[]).concat(L.slots);
+   return `<div class="labone" id="lab${id}"><p class="orig">✏️ ${esc(L.sent)}</p>${all.map((s,k)=>`<div class="slot"><span class="pill">${TYPE_IC[s.t]}${s.src?': <b>'+esc(s.src)+'</b>':''}</span> ${s.o.map((o,m)=>`<button class="chip" data-l="${id}" data-s="${k}" data-m="${m}">${esc(o)}</button>`).join('')}</div>`).join('')}
+   <p class="new" id="new${id}">✨ ${hl(labText(L,true))}</p><button class="btn pink" data-save="${id}">📒 Save to my Sentence Book</button></div>`;}).join('')+`</div>`;
+ box.querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const L=LABS[+b.dataset.l];const all=(L.op?[L.op]:[]).concat(L.slots);all[+b.dataset.s].pick=+b.dataset.m;
+  b.parentNode.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b));$('new'+b.dataset.l).innerHTML='✨ '+hl(labText(L,true));
+  if(all[+b.dataset.s].t==='tense'&&+b.dataset.m===1)$('new'+b.dataset.l).innerHTML+='<div class="vi">🕰️ Hmm… truyện kể ở quá khứ, con thử chọn lại nhé.</div>';});
+ box.querySelectorAll('[data-save]').forEach(b=>b.onclick=()=>{const L=LABS[+b.dataset.save];const all=(L.op?[L.op]:[]).concat(L.slots);
+  const learned=all.filter(s=>s.pick>0&&!(s.t==='tense'&&s.pick===1)||(s.t==='tense'&&s.pick===0)).map(s=>({t:s.t,from:s.src||'',to:s.o[s.pick]}));
+  S.book.unshift({stop:CUR_STOP,orig:L.sent,best:labText(L,true),learned,d:new Date().toLocaleDateString('en-GB')});save();star(1,'book');
+  b.textContent='✅ Saved!';b.disabled=true;drawBook();});
+});}
+function bookItem(e){const st=STOPS.find(s=>s.id===e.stop);return `<div class="bk"><small>${st?st.ic:''} ${e.d}</small><div class="orig">✏️ ${esc(e.orig)}</div><div class="new">✨ ${hl(e.best)}</div>${e.learned.length?`<div>${e.learned.map(l=>`<span class="pill">${TYPE_IC[l.t]}: ${l.from?esc(l.from)+' → ':''}<b>${esc(l.to)}</b></span>`).join('')}</div>`:''}</div>`;}
+function drawBook(){const box=$('bookBox');if(!box)return;const items=CUR_STOP==='book'?S.book:S.book.filter(e=>e.stop===CUR_STOP);
+ box.innerHTML=`<h3>📒 My Sentence Book${CUR_STOP==='book'?'':' – this stop'} (${items.length})</h3><div class="vi">Những câu hay con đã tự viết và nâng cấp. Con chép lại vào vở nhé!</div>${items.map(bookItem).join('')||'<p>No sentences yet – write, check, then upgrade! ✏️</p>'}`;}
+function book(){
+ const cnt={};S.book.forEach(e=>e.learned.forEach(l=>{cnt[l.t]=cnt[l.t]||{};cnt[l.t][(l.from?l.from+' → ':'')+l.to]=1;}));
+ $('app').innerHTML=head('book')+`<div class="card"><h3>🧠 Words I have learned</h3>${Object.entries(cnt).map(([t,o])=>`<p><b>${TYPE_IC[t]}</b><br>${Object.keys(o).map(x=>`<span class="pill">${esc(x)}</span>`).join('')}</p>`).join('')||'<p>Nothing yet.</p>'}<button class="btn ghost" onclick="window.print()">🖨️ Print my book</button></div>`;}
+
+function go(id){window.scrollTo(0,0);clearInterval(TIMER);CUR_STOP=id;({home,quiz,short,vocab,conn,idea,poem,story,long,parent,book}[id])();}
 function home(){
  $('app').innerHTML=`<div class="card"><div class="row"><span class="stormy">⛷️</span><div><b>Hi Peter! Stormy is going skiing down Writing Mountain.</b><br>Finish each stop to win stars ⭐. Go in order: short → long!<div class="vi">Con đi lần lượt từ trạm 1 đến 8: từ câu ngắn đến bài viết dài.</div></div></div></div>
  <div class="map">${STOPS.map(s=>`<div class="stop" onclick="go('${s.id}')"><div class="ic">${s.ic}</div><b>${s.t}</b><small>${s.d}</small><div class="vi">${s.vi}</div>${S.done[s.id]?`<div class="done">✔ done ×${S.done[s.id]}</div>`:''}</div>`).join('')}</div>`;
@@ -352,7 +428,7 @@ function poem(){
   L.push(lines.some(l=>words(l).length===1)?{ok:true,en:'A one-word line ✔',vi:'Có dòng 1 chữ.'}:{ok:false,en:'Add a one-word line like “SPLAT!”',vi:'Thêm 1 dòng chỉ 1 chữ.'});
   L.push(/only problem/i.test(t)?{ok:true,en:'“The only problem is…” ✔',vi:'Có dòng vấn đề.'}:{ok:false,en:'Add “The only problem is…” near the end.',vi:'Thêm “The only problem is…”.'});
   if(/(^|\s)i(\s|’|')/.test(t))L.push({ok:false,en:'“I” is always capital.',vi:'“I” viết hoa.'});
-  const ok=showChecks(L,$('pf'));logSkill('poem',ok);keepWork('Poem',t);star(ok?3:1,'poem');
+  CUR_TEXT=t;CUR_PAST=false;const ok=showChecks(L,$('pf'));logSkill('poem',ok);keepWork('Poem',t);star(ok?3:1,'poem');
   $('pf').innerHTML+=modelBox(POEM_MODEL,'📗 Model poem / Bài thơ mẫu')+`<div class="fb good">🎤 Now perform it! Read it loudly, with actions, like Michael Rosen.<div class="vi">Đọc to, diễn cảm cho cả nhà nghe.</div></div>`;};}
 
 /* ---------- 7 STORY ---------- */
@@ -411,6 +487,7 @@ function parent(){
  <div class="card"><h3>📂 Peter’s writing (${S.work.length})</h3>${S.work.map(w=>`<div class="model"><b>${esc(w.kind)}</b> <small>${w.d}</small><div style="white-space:pre-wrap">${esc(w.text)}</div></div>`).join('')||'<p>Nothing yet.</p>'}</div>`;}
 
 save();home();
+new MutationObserver(()=>{if(!$('bookBox')&&!['home','quiz','parent'].includes(CUR_STOP)){const d=document.createElement('div');d.className='card';d.id='bookBox';$('app').appendChild(d);drawBook();}}).observe($('app'),{childList:true});
 </script>
 <a href="../" aria-label="Back to Peter's World" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #5fd3b0;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)">🏠</a>
 </body>

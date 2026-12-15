@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Woodcutter's Side of the Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#bff0dc;--mint2:#7fd8b5;--choc:#5a3826;--cream:#fff8ef;--ok:#1f9d55;--no:#d64545;--warn:#e08a00}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;background:linear-gradient(#d9f7ea,#fff8ef);color:var(--choc);min-height:100vh}
+header{padding:18px 16px 6px;text-align:center}
+h1{font-family:Fredoka;margin:0;font-size:28px}
+.sub{font-size:15px;opacity:.8}
+.wrap{max-width:760px;margin:0 auto;padding:12px}
+.path{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.dot{font-family:Fredoka;border:2px solid var(--choc);border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}
+.dot.done{background:var(--mint2)}.dot.cur{background:var(--choc);color:#fff}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 0 #e6d6c4;margin-bottom:14px}
+h2{font-family:Fredoka;margin:0 0 6px;font-size:22px}
+.vi{color:#8a6a55;font-size:14px;font-style:italic}
+textarea{width:100%;font:18px Nunito;border:3px solid var(--mint2);border-radius:14px;padding:10px;min-height:80px;margin-top:8px}
+button{font-family:Fredoka;font-size:17px;border:0;border-radius:14px;padding:10px 16px;margin:8px 6px 0 0;cursor:pointer;background:var(--choc);color:#fff}
+button.light{background:var(--mint);color:var(--choc)}
+button:disabled{opacity:.4}
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--cream)}
+.fb li{margin:4px 0}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.model{margin-top:10px;background:#eafaf2;border-left:6px solid var(--ok);border-radius:10px;padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--mint);border-radius:12px;padding:3px 9px;font-size:14px;cursor:pointer}
+.saved{background:#fffbe6;border-radius:14px;padding:10px;margin-top:8px;font-size:16px;line-height:1.6}
+.stars{font-size:22px}
+.tick{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.tick div{padding:6px 8px;border-radius:10px;background:#f5efe8}
+.tick .y{background:#d4f5e3}
+.story{font-size:19px;line-height:1.8;white-space:pre-wrap;background:#fffdf7;border:2px dashed var(--choc);border-radius:14px;padding:14px}
+a.home{position:fixed;top:10px;left:10px;text-decoration:none;font-size:26px}
+@media print{header,.path,button,.noprint,a.home{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<a class="home" href="../../TRANG-CHU.html" title="Home">🏠</a>
+<header>
+  <h1>🪓 The Woodcutter's Side of the Story</h1>
+  <div class="sub">Tuesday homework · due Wednesday · write one sentence at a time with Stormy 🐱☁️</div>
+  <div class="vi">Con viết từng câu → bấm Check → sửa theo gợi ý → Check lần 2 → câu được lưu → sang bước tiếp.</div>
+</header>
+<div class="wrap">
+  <div class="path" id="path"></div>
+  <div id="stage"></div>
+</div>
+<script>
+const KEY='peter-woodcutter-v1';
+const PAST=/\b(\w+ed|was|were|had|heard|ran|saw|took|went|came|thought|felt|grabbed|chased|jumped|said|told|knew|got|made|swung|held|found|began|shouted|did|could|didn't|wasn't|left|caught|stood|put|let|lifted|rushed|hurried|opened|walked|worked|chopped)\b/i;
+const FEEL=/\b(exhausted|ignored|frustrated|jealous|nervous|furious|proud|relieved|delighted|forgotten|scared|brave|worried|angry|happy|tired|shocked|surprised|terrified|sad)\b/i;
+const FIRST=/\b(I|me|my)\b/;
+const LINK=/\b(because|so|although|but|when|then|suddenly)\b/i;
+
+const R={ // reusable rules: [test, good EN, hint EN, hint VI]
+ cap:[s=>/^[A-Z"“]/.test(s.trim()),'Starts with a capital letter.','Start with a capital letter.','Viết hoa chữ cái đầu câu.'],
+ end:[s=>/[.!?"”]$/.test(s.trim()),'Ends with . ! or ?','Finish with a full stop (.), ! or ?','Kết thúc câu bằng dấu . ! hoặc ?'],
+ first:[s=>FIRST.test(s),'You used I / me / my – great, you ARE the woodcutter!','Tell it as the woodcutter: use I, me or my.','Con là bác tiều phu: dùng I / me / my.'],
+ past:[s=>PAST.test(s),'Past tense – it already happened.','Use the past tense: heard, ran, saw, was, chopped…','Dùng thì quá khứ: heard, ran, saw, was…'],
+ feel:[s=>FEEL.test(s),'You used a feeling word!','Add a feeling word: exhausted, nervous, proud, relieved…','Thêm 1 từ cảm xúc: exhausted, nervous, proud…'],
+ link:[s=>LINK.test(s),'Joining word used (because / so / although…).','Join ideas with because, so or although.','Nối ý bằng because / so / although.'],
+ q:[s=>/\?\s*["”]?$/.test(s.trim()),'It is a question – the reader must think!','Make it a question to the reader, ending with ?','Biến thành câu hỏi người đọc, kết thúc bằng dấu ?'],
+ long:[s=>s.trim().split(/\s+/).length>=8,'Good length.','Make it longer (at least 8 words) – add who, where or why.','Viết dài hơn (ít nhất 8 từ): thêm ai, ở đâu, vì sao.'],
+};
+const words=(list,ok,en,vi)=>[s=>list.some(w=>new RegExp('\\b'+w,'i').test(s)),ok,en,vi];
+
+const STEPS=[
+ {id:'plan1',title:'Plan 1 · Who am I?',vi:'Lên ý: Tôi là ai?',ask:'Who are you? Write: I am … (your job, where you work).',
+  chips:['I am a woodcutter.','I work in the woods.','I chop trees every day.'],
+  rules:[R.cap,R.end,R.first,words(['woodcutter','wood','tree','axe'],'You told us your job.','Say your job: woodcutter, who chops wood.','Nói nghề của con: woodcutter (tiều phu).')],
+  model:'I am the woodcutter who chops trees in the woods near Grandma\'s house.'},
+ {id:'plan2',title:'Plan 2 · What did I want?',vi:'Lên ý: Tôi muốn gì?',ask:'What did you want that day? (Finish your work? Go home? Rest?)',
+  chips:['I wanted to…','finish my work','go home for dinner'],
+  rules:[R.cap,R.end,R.first,words(['want','wish','hop','plan'],'You said what you wanted.','Use "I wanted to…"','Dùng "I wanted to…" (Tôi đã muốn…)')],
+  model:'I wanted to finish chopping my wood and go home for a hot dinner.'},
+ {id:'plan3',title:'Plan 3 · How did I feel? Did I choose this?',vi:'Lên ý: Tôi cảm thấy thế nào? Tôi có tự chọn việc này không?',ask:'How did you feel when you heard the shout? Did you choose to help? Use "because".',
+  chips:['nervous','brave','I chose to help because…'],
+  rules:[R.cap,R.end,R.first,R.feel,R.link],
+  model:'I felt nervous, but I chose to help because nobody else was near.'},
+ {id:'open',title:'Sentence 1 · Opening',vi:'Câu mở đầu – dùng câu mẫu "Let me tell you MY side of the story…"',ask:'Start your story with a sentence stem.',
+  chips:['Let me tell you MY side of the story…','Nobody ever asks why I…'],
+  rules:[R.cap,R.end,R.first,words(['let me tell','nobody ever asks','my side'],'Great story opener!','Begin with "Let me tell you MY side of the story…" or "Nobody ever asks why I…"','Mở bằng câu mẫu: "Let me tell you MY side of the story…"'),R.long],
+  model:'Let me tell you MY side of the story, because everybody remembers the wolf but forgets me.'},
+ {id:'s2',title:'Sentence 2 · Where was I?',vi:'Câu 2: Lúc đó tôi đang ở đâu, làm gì?',ask:'Where were you and what were you doing? Add a feeling word.',
+  chips:['I was chopping…','exhausted','all morning'],
+  rules:[R.cap,R.end,R.first,R.past,R.feel,R.long],
+  model:'I was chopping wood near Grandma\'s house and I was exhausted after working all morning.'},
+ {id:'s3',title:'Sentence 3 · The shout',vi:'Câu 3: Tôi nghe thấy tiếng hét',ask:'What did you hear? Use "suddenly" or "so".',
+  chips:['Suddenly, I heard…','a loud shout','so I dropped my axe'],
+  rules:[R.cap,R.end,R.first,R.past,words(['heard','shout','scream','cry'],'You told us about the shout.','Say what you heard: a shout / a scream.','Kể con nghe thấy gì: tiếng hét (shout).'),R.link],
+  model:'Suddenly, I heard a little girl shout from the cottage, so I grabbed my axe and ran.'},
+ {id:'s4',title:'Sentence 4 · What I saw',vi:'Câu 4: Tôi thấy gì khi chạy vào nhà?',ask:'What did you see when you ran inside?',
+  chips:['I saw…','a wolf in Grandma\'s nightclothes','big teeth'],
+  rules:[R.cap,R.end,R.first,R.past,words(['wolf'],'The wolf is in your sentence.','Who did you see? Mention the wolf.','Con nhìn thấy ai? Nhắc đến con sói.'),R.long],
+  model:'When I burst through the door, I saw a wolf wearing Grandma\'s nightclothes and showing his big teeth.'},
+ {id:'s5',title:'Sentence 5 · Brave but scared',vi:'Câu 5: Dùng "Although I was …, I still …"',ask:'Use the stem: Although I was …, I still …',
+  chips:['Although I was nervous, I still…','chased the wolf away'],
+  rules:[R.cap,R.end,R.first,R.past,words(['although'],'You used "although"!','Use "Although I was …, I still …"','Dùng câu mẫu: "Although I was …, I still …"'),R.feel],
+  model:'Although I was nervous, I still chased the wolf out of the house and deep into the woods.'},
+ {id:'s6',title:'Sentence 6 · Grandma is safe',vi:'Câu 6: Cứu bà – con cảm thấy thế nào?',ask:'What happened to Grandma? How did you feel then?',
+  chips:['I opened the cupboard…','relieved','proud'],
+  rules:[R.cap,R.end,R.first,R.past,R.feel,words(['grandma'],'You remembered Grandma.','Say what happened to Grandma (in the cupboard).','Kể chuyện bà (bị nhốt trong tủ).')],
+  model:'I opened the cupboard and found Grandma safe, and I felt relieved and proud.'},
+ {id:'s7',title:'Sentence 7 · Nobody thanked me',vi:'Câu 7: Vì sao bác tiều phu buồn? (để người đọc thấy thương)',ask:'Why do you feel forgotten or ignored? Use "because" or "but".',
+  chips:['forgotten','ignored','but everyone only talks about…'],
+  rules:[R.cap,R.end,R.first,R.feel,R.link,R.long],
+  model:'But now I feel forgotten, because everyone only talks about Little Red Riding Hood and the wolf.'},
+ {id:'q',title:'Sentence 8 · Ask the reader',vi:'Câu 8: Hỏi người đọc một câu (Do you know how it feels to…?)',ask:'End with a question to the reader.',
+  chips:['Do you know how it feels to…?','be the hero nobody remembers'],
+  rules:[R.cap,R.first,R.q,words(['you'],'You talked to the reader (you).','Speak to the reader: "Do you…?"','Nói với người đọc: "Do you…?"')],
+  model:'Do you know how it feels to save the day when nobody remembers your name?'},
+ {id:'title',title:'Title',vi:'Đặt tên truyện (viết hoa các từ chính)',ask:'Write a title for your story.',
+  chips:['The Forgotten Hero','My Side of the Story','The Woodcutter Who Saved the Day'],
+  rules:[[s=>s.trim().split(/\s+/).length>=2,'Good title length.','Use at least 2 words.','Dùng ít nhất 2 từ.'],[s=>s.trim().split(/\s+/).filter(w=>w.length>3).every(w=>/^[A-Z]/.test(w)),'Big words start with capitals.','Start each important word with a capital letter.','Viết hoa chữ đầu mỗi từ quan trọng.']],
+  model:'The Forgotten Hero of the Woods'},
+];
+let LS;try{LS=window.localStorage;LS.getItem('x')}catch(e){const m={};LS={getItem:k=>m[k]||null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]}}
+let S=JSON.parse(LS.getItem(KEY)||'{}'); // {id:{text,tries,stars,done}}
+let cur=STEPS.findIndex(s=>!S[s.id]?.done); if(cur<0)cur=STEPS.length;
+const save=()=>LS.setItem(KEY,JSON.stringify(S));
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function drawPath(){
+ const p=document.getElementById('path');
+ p.innerHTML=STEPS.map((s,i)=>`<span class="dot ${S[s.id]?.done?'done':''} ${i===cur?'cur':''}" onclick="go(${i})">${i+1}</span>`).join('')+
+  `<span class="dot ${cur===STEPS.length?'cur':''}" onclick="go(${STEPS.length})">⭐ Story</span>`;
+}
+function go(i){cur=i;render();scrollTo(0,0)}
+function savedHTML(){
+ const done=STEPS.filter(s=>S[s.id]?.done&&!s.id.startsWith('plan')&&s.id!=='title');
+ if(!done.length)return'';
+ return `<div class="card"><b>📒 Your story so far</b><div class="saved">${done.map(s=>esc(S[s.id].text)).join(' ')}</div></div>`;
+}
+function render(){
+ drawPath();const st=document.getElementById('stage');
+ if(cur===STEPS.length)return final(st);
+ const s=STEPS[cur],d=S[s.id]||{text:'',tries:0};
+ st.innerHTML=`<div class="card">
+  <h2>${s.title}</h2><div class="vi">${s.vi}</div>
+  <p style="font-size:18px"><b>${s.ask}</b> <button class="light" onclick="speak(STEPS[cur].ask)">🔊</button></p>
+  <div class="chips">${s.chips.map(c=>`<span class="chip" onclick="addChip(this.textContent)">${esc(c)}</span>`).join('')}</div>
+  <textarea id="ta" placeholder="Write your sentence here…">${esc(d.text||'')}</textarea>
+  <div>
+   <button onclick="check()">✅ Check ${d.tries?'again':''}</button>
+   ${cur>0?'<button class="light" onclick="go(cur-1)">⬅ Back</button>':''}
+  </div>
+  <div id="fb"></div></div>${savedHTML()}`;
+ if(d.tries)showFb(d.lastRes,d.done);
+}
+function addChip(t){const ta=document.getElementById('ta');ta.value=(ta.value+' '+t.replace('…','')).trim();ta.focus()}
+function check(){
+ const s=STEPS[cur],t=document.getElementById('ta').value.trim();
+ if(t.split(/\s+/).length<2){document.getElementById('fb').innerHTML='<div class="fb no">Write a sentence first ✏️ <span class="vi">Con viết câu trước nhé.</span></div>';return}
+ const d=S[s.id]=S[s.id]||{tries:0};d.text=t;d.tries++;
+ const res=s.rules.map(r=>r[0](t));d.lastRes=res;
+ const pass=res.filter(Boolean).length;
+ d.stars=Math.max(1,Math.round(pass/res.length*3));
+ // done when all rules pass, or after 2nd check (saved anyway, model shown)
+ if(pass===res.length||d.tries>=2)d.done=true;
+ save();showFb(res,d.done);drawPath();
+ if(pass===res.length)speak('Brilliant!');
+}
+function showFb(res,done){
+ const s=STEPS[cur],d=S[s.id],all=res.every(Boolean);
+ let h=`<div class="fb"><div class="stars">${'⭐'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <small>Try ${d.tries}</small></div><ul>`;
+ s.rules.forEach((r,i)=>h+=res[i]?`<li class="ok">✔ ${r[1]}</li>`:`<li class="no">✘ ${r[2]}<br><span class="vi">💡 ${r[3]}</span></li>`);
+ h+='</ul>';
+ if(!done)h+=`<b>Fix the ✘ parts, then press Check again.</b> <span class="vi">Sửa những chỗ ✘ rồi bấm Check lần 2.</span>`;
+ h+='</div>';
+ if(done){
+  h+=`<div class="model">📗 <b>Model answer:</b> ${esc(s.model)} <button class="light" onclick="speak(STEPS[cur].model)">🔊</button>
+   <div class="vi">Câu mẫu để tham khảo – con giữ câu của mình, hoặc sửa thêm rồi Check lại.</div></div>
+   <div class="fb">${all?'🎉 Saved! Perfect sentence.':'💾 Saved your sentence. You can still improve it.'} <span class="vi">Câu của con đã được lưu.</span></div>
+   <button onclick="go(cur+1)">Next step ➡</button>`;
+ }
+ document.getElementById('fb').innerHTML=h;
+}
+function final(st){
+ const get=id=>S[id]?.text||'';
+ const body=STEPS.filter(s=>!s.id.startsWith('plan')&&s.id!=='title').map(s=>get(s.id)).filter(Boolean).join(' ');
+ const all=body;
+ const fw=new Set((all.match(new RegExp(FEEL.source,'gi'))||[]).map(w=>w.toLowerCase()));
+ const ticks=[['I, me, my (first person)',FIRST.test(all)],['Past tense',PAST.test(all)],['2 feeling words',fw.size>=2],
+  ['because / so / although',/\b(because|so|although)\b/i.test(all)],['A question to the reader',/\?/.test(all)],['★ Do we feel sorry for you?',/\b(forgotten|ignored|nobody)\b/i.test(all)]];
+ const missing=STEPS.filter(s=>!S[s.id]?.done);
+ st.innerHTML=`<div class="card"><h2>⭐ My finished story</h2>
+  ${missing.length?`<div class="fb no">Still to do: ${missing.map(s=>s.title).join(', ')} <span class="vi">Con còn bước chưa làm.</span></div>`:''}
+  <p class="vi">Plan: ${esc([get('plan1'),get('plan2'),get('plan3')].join(' '))}</p>
+  <div class="story"><b>${esc(get('title')||'Title')}</b>\n\n${esc(body)}</div>
+  <div class="tick">${ticks.map(([t,y])=>`<div class="${y?'y':''}">${y?'✅':'⬜'} ${t}</div>`).join('')}</div>
+  <p class="vi">Feeling words used: ${[...fw].join(', ')||'–'}</p>
+  <p><b>Now copy it onto your homework sheet in your neatest handwriting ✍️</b><br><span class="vi">Giờ con chép lại vào phiếu bài tập thật đẹp nhé. Bố mẹ có thể bấm In.</span></p>
+  <button onclick="speak(document.querySelector('.story').innerText)">🔊 Listen</button>
+  <button class="light" onclick="print()">🖨 Print</button>
+  <button class="light noprint" onclick="if(confirm('Start again? Your sentences will be deleted.')){LS.removeItem(KEY);S={};go(0)}">↺ Start again</button>
+ </div>`;
+}
+render();
+</script>
+<a href="../" aria-label="Back to Peter's World" style="position:fixed;left:calc(10px + env(safe-area-inset-left,0px));bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:2147483000;width:48px;height:48px;border-radius:50%;background:#fff;border:3px solid #5fd3b0;display:grid;place-items:center;font-size:22px;text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)">🏠</a>
+</body>
+</html>

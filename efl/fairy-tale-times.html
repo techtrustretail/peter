@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Fairy Tale Times · Newspaper Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#bff0dc;--mint2:#7fd8b5;--choc:#5a3826;--cream:#fff8ef;--ok:#1f9d55;--no:#d64545;--hl:#fff1a8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;background:linear-gradient(#d9f7ea,#fff8ef);color:var(--choc);min-height:100vh}
+header{padding:18px 16px 6px;text-align:center}
+h1{font-family:Fredoka;margin:0;font-size:28px}
+.sub{font-size:15px;opacity:.8}
+.wrap{max-width:780px;margin:0 auto;padding:12px}
+.path{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.dot{font-family:Fredoka;border:2px solid var(--choc);border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}
+.dot.done{background:var(--mint2)}.dot.cur{background:var(--choc);color:#fff}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 0 #e6d6c4;margin-bottom:14px}
+h2{font-family:Fredoka;margin:0 0 6px;font-size:22px}
+h3{font-family:Fredoka;margin:12px 0 4px;font-size:16px}
+.vi{color:#8a6a55;font-size:14px;font-style:italic}
+.think{background:#f0f6ff;border-radius:14px;padding:10px 12px;margin-top:8px}
+.think li{margin:3px 0}
+.stem{font-family:Fredoka;font-size:20px;margin-top:10px}
+textarea,input.small{width:100%;font:18px Nunito;border:3px solid var(--mint2);border-radius:14px;padding:10px;margin-top:6px}
+textarea{min-height:76px}
+button{font-family:Fredoka;font-size:17px;border:0;border-radius:14px;padding:10px 16px;margin:8px 6px 0 0;cursor:pointer;background:var(--choc);color:#fff}
+button.light{background:var(--mint);color:var(--choc)}
+.ideas{display:grid;gap:6px;margin-top:4px}
+.idea{background:#f3fbf7;border:2px solid var(--mint);border-radius:12px;padding:7px 10px;cursor:pointer;font-size:15px}
+.idea:hover{border-color:var(--mint2)}
+.idea .lv{font-family:Fredoka;font-size:12px;background:var(--mint2);border-radius:8px;padding:1px 6px;margin-right:6px}
+.idea.best .lv{background:#ffb84d}
+.idea .vi{display:block;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{background:var(--mint);border-radius:12px;padding:3px 9px;font-size:14px;cursor:pointer}
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--cream)}
+.fb li{margin:4px 0}.ok{color:var(--ok)}.no{color:var(--no)}
+.model{margin-top:10px;border-radius:14px;padding:10px 12px;background:#e8f7ff}
+.stars{font-size:22px}
+.para{margin-top:6px;font-size:17px;line-height:1.7;background:#fff;border-radius:12px;padding:10px;border:2px solid var(--mint)}
+mark{background:var(--hl)}
+/* newspaper */
+.news{background:#fffdf7;border:3px dashed var(--choc);border-radius:18px;padding:14px;font-size:16px;line-height:1.6}
+.mast{font-family:Fredoka;font-size:30px;text-align:center;letter-spacing:1px}
+.dateline{display:flex;justify-content:space-between;font-size:12px;font-weight:800;border-top:2px solid var(--choc);border-bottom:2px solid var(--choc);padding:2px 0;margin:4px 0 8px}
+.box{border:2px solid var(--choc);border-radius:12px;padding:8px 10px;margin-top:8px}
+.box .lab{font-size:12px;font-weight:800;opacity:.7}
+.hl{font-family:Fredoka;font-size:24px;text-align:center}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.empty{color:#c9b6a4}
+.now{background:var(--hl);border-radius:6px}
+.flash{animation:fl 1.2s}@keyframes fl{0%{background:#9ff0c9}100%{background:transparent}}
+.tick{display:grid;gap:6px;margin-top:8px}.tick div{padding:6px 8px;border-radius:10px;background:#f5efe8}.tick .y{background:#d4f5e3}
+a.home{position:fixed;top:10px;left:10px;text-decoration:none;font-size:26px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}}
+@media print{header,.path,button,.noprint,a.home,.editor{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<a class="home" href="../" title="Home">🏠</a>
+<header>
+  <h1>📰 The Fairy Tale Times</h1>
+  <div class="sub">You are a REPORTER. Tell the news about the wolf and the three pigs.</div>
+  <div class="vi">Con là phóng viên. Mỗi bước: đọc câu hỏi gợi ý → viết → Check → sửa → Check lần 2. Bài báo của con hiện ngay bên dưới.</div>
+</header>
+<div class="wrap">
+  <div class="path" id="path"></div>
+  <div id="stage"></div>
+  <div class="card"><h2>🗞 My newspaper (live)</h2>
+    <div class="vi">Chữ vàng là phần con đang gõ. Phần đã lưu hiện đậm trong tờ báo.</div>
+    <div id="sheet"></div></div>
+</div>
+<script>
+const KEY='peter-fairy-times-v1';
+const PAST=/\b(\w+ed|was|were|had|ran|saw|took|went|came|blew|ate|said|told|got|made|did|fell|caught|knocked|sneezed|arrested|shouted)\b/i;
+const PRESENT=/\b(is|are|sneezes|blows|knocks|falls|runs|shouts|looks|takes|holds|stands|eats|watches|arrives|arrest|grabs|\w+ing)\b/i;
+const SPELL={beleive:'believe',realy:'really',hous:'house',sneez:'sneeze',sneezd:'sneezed',sugger:'sugar',shuger:'sugar',terible:'terrible',becuase:'because',becaus:'because',thier:'their',hapened:'happened',happend:'happened',polise:'police',pollice:'police',arested:'arrested',wittness:'witness',witnes:'witness',grany:'granny',cak:'cake',cakes_:'',neibour:'neighbour',neighbor:'neighbour',brik:'brick',briks:'bricks',stiks:'sticks',strawe:'straw',reporte:'reporter',framd:'framed',dong:'đồng'};
+const spellErr=s=>(s.toLowerCase().match(/[a-z']+/g)||[]).filter(w=>SPELL[w]).map(w=>w+' → '+SPELL[w]);
+const R={
+ cap:[s=>/^[A-Z"“]/.test(s.trim()),'Starts with a capital letter.','Start with a capital letter.','Viết hoa chữ cái đầu.'],
+ end:[s=>/[.!?]["”]?$/.test(s.trim()),'Ends with . ! or ?','Finish with a full stop (.)','Kết thúc bằng dấu chấm.'],
+ third:[s=>!/\b(I|me|my)\b/.test(s)&&/\b(wolf|pig|pigs|he|they|police|granny|reporter)\b/i.test(s),'Reporter voice: the wolf / he / the pigs.','A reporter writes about OTHERS: the wolf, he, the pigs – not I or me.','Phóng viên kể về người khác: the wolf / he / the pigs – không dùng I, me.'],
+ past:[s=>PAST.test(s),'Past tense – news that already happened.','Facts happened already: use past tense (knocked, sneezed, fell, ate).','Sự việc đã xảy ra: dùng quá khứ (knocked, sneezed, fell…).'],
+ present:[s=>PRESENT.test(s),'Present tense – what we SEE in the picture.','A caption tells what is happening NOW: the wolf sneezes / is sneezing.','Chú thích kể điều đang diễn ra trong tranh: sneezes / is sneezing.'],
+ fact:[s=>!/\b(think|bad|evil|nasty|lovely|funny|best|worst|believe)\b/i.test(s),'A fact, not an opinion. 👍','Fact = something that really happened. Remove opinion words (bad, evil, I think).','Sự thật (fact) không có ý kiến: bỏ bad, evil, I think…'],
+ link:[s=>/\b(because|so|when|after|then|but|while|although)\b/i.test(s),'Joining word – a longer, better sentence!','Join with because / so / when / after.','Nối 2 ý bằng because / so / when / after.'],
+ long:n=>[s=>s.trim().split(/\s+/).length>=n,'Good detail.',`Add more detail (at least ${n} words): who? where? why?`,`Viết chi tiết hơn (ít nhất ${n} từ): ai? ở đâu? vì sao?`],
+ qend:[s=>/[.!?,]$/.test(s.trim()),'Punctuation before the closing speech mark.','Put ! . or , at the end, before the closing speech mark.','Đặt dấu ! hoặc . trước dấu ngoặc kép đóng.'],
+ we:[s=>/\b(I|we|my)\b/.test(s),'Sounds like a real person talking (I / we).','A witness speaks: use I or we.','Nhân chứng nói: dùng I hoặc we.'],
+ spell:[s=>!spellErr(s).length,'No spelling slips found.','Check spelling:','Sửa chính tả:'],
+};
+const words=(list,ok,en,vi)=>[s=>list.some(w=>new RegExp('\\b'+w,'i').test(s)),ok,en,vi];
+
+const STORY_SHORT=[
+ ['Granny\'s cake','The wolf was baking a <mark>birthday cake</mark> for his granny. He had a <mark>terrible cold</mark> and ran out of <mark>sugar</mark>.'],
+ ['Straw house','He <mark>knocked</mark> on Pig 1\'s <mark>straw</mark> house. He <mark>sneezed</mark>, the house <mark>fell down</mark> and he ate the pig.'],
+ ['Stick house','Pig 2 shouted "Go away!". The wolf sneezed, the <mark>stick</mark> house fell down and he ate Pig 2 too.'],
+ ['Brick house','Pig 3 in the <mark>brick</mark> house was <mark>rude</mark> about Granny. The wolf got angry and huffed and puffed.'],
+ ['Police','The <mark>police</mark> arrived and <mark>arrested</mark> the wolf. <mark>Reporters</mark> called him the Big Bad Wolf. He says he was <mark>framed</mark>.'],
+];
+
+const STEPS=[
+ {id:'reporter',slot:'Reporter',title:'0 · Who is the reporter?',vi:'Phóng viên là con! Viết tên con.',
+  think:['Who wrote this newspaper? → YOU!','Tên ai được in trên báo?'],
+  ask:'Write your name.',
+  ideas:[['Good','Peter','Tên con'],['Better','Peter Nguyen','Tên đầy đủ'],['Best','Peter Nguyen, Class 3B10','Tên + lớp']],power:[],
+  rules:[[s=>/^[A-Z]/.test(s.trim()),'Your name starts with a capital.','Names always start with a capital letter.','Tên riêng luôn viết hoa.']],
+  model:'Peter Nguyen, Class 3B10'},
+ {id:'headline',slot:'Headline',title:'1 · HEADLINE',vi:'Tít báo: thật ngắn (2–6 từ), VIẾT HOA HẾT, làm người đọc tò mò.',
+  think:['What is the BIGGEST news? (Wolf in jail? Houses fall down? Wolf says he is innocent?)','Do you think the wolf is guilty or framed? Your headline can show it.','Short and loud like a shout! Ngắn, như một tiếng hét.'],
+  ask:'Write a headline in BIG CAPITAL LETTERS.',
+  ideas:[['Good','WOLF IN JAIL!','Sói vào tù!'],['Better','SNEEZING WOLF BLOWS DOWN HOUSES!','Sói hắt hơi thổi sập nhà!'],['Best','WOLF FRAMED? IT WAS ONLY A SNEEZE!','Sói bị oan? Chỉ là cái hắt hơi! (câu hỏi + bất ngờ)']],
+  power:['WOLF','FRAMED','SNEEZE','PIGS','SHOCK','JAIL','SUGAR'],
+  rules:[[s=>s===s.toUpperCase()&&/[A-Z]/.test(s),'ALL CAPITAL LETTERS. 👍','Write every letter as a CAPITAL.','Viết HOA tất cả các chữ.'],[s=>{const n=s.trim().split(/\s+/).length;return n>=2&&n<=8},'Short and punchy (2–8 words).','A headline is short: 2–8 words.','Tít báo ngắn: 2–8 từ.'],words(['wolf','pig','house','sneez','jail','framed','police','sugar'],'It is about the story.','Use a word from the story: WOLF, PIGS, SNEEZE…','Dùng từ trong truyện: WOLF, PIGS, SNEEZE…'),R.spell],
+  model:'WOLF FRAMED? IT WAS ONLY A SNEEZE!'},
+ {id:'picture',slot:'Picture',title:'2 · PICTURE plan',vi:'Con sẽ VẼ gì vào ô tranh? Viết kế hoạch ngắn, rồi vẽ trên giấy.',
+  think:['Which moment is the most exciting? (sneeze? house falling? police?)','Who is in it? Where are they?','Chọn 1 khoảnh khắc gay cấn nhất để vẽ.'],
+  ask:'What will you draw? Who and what is in your picture?',
+  ideas:[['Good','The wolf and a straw house.','Sói và nhà rơm.'],['Better','The wolf sneezing and the straw house flying away.','Sói hắt hơi, nhà rơm bay đi.'],['Best','The police holding the wolf, with a cup of sugar on the ground and Pig 3 in the brick house window.','Cảnh sát giữ Sói, cốc đường rơi, Heo 3 nhìn qua cửa sổ.']],
+  power:['sneezing','flying straw','police car','cup of sugar','brick house'],
+  rules:[words(['wolf','pig','police','house'],'You chose who is in it.','Say who is in your picture.','Nói ai có trong tranh.'),R.long(5)],
+  model:'The police holding the wolf, with a cup of sugar on the ground and Pig 3 looking out of the brick house.'},
+ {id:'caption',slot:'Caption',title:'3 · CAPTION',vi:'Chú thích dưới tranh: 1 câu nói điều ĐANG xảy ra trong tranh (thì hiện tại).',
+  think:['Look at your picture: what is happening RIGHT NOW?','Use "is ...ing" or verb + s: The wolf sneezes / The wolf is sneezing.','Chú thích dùng thì hiện tại, khác phần Facts dùng quá khứ.'],
+  ask:'Write one sentence about your picture.',
+  ideas:[['Good','The wolf sneezes.','Sói hắt hơi.'],['Better','The wolf sneezes and the straw house falls down.','Sói hắt hơi và nhà rơm sập.'],['Best','Police officers take the sneezing wolf away while Pig 3 watches from his brick house.','Cảnh sát dẫn Sói đi trong khi Heo 3 nhìn từ nhà gạch.']],
+  power:['is sneezing','falls down','take away','watches','while'],
+  rules:[R.cap,R.end,R.third,R.present,R.long(6),R.spell],
+  model:'Police officers take the sneezing wolf away while Pig 3 watches from his brick house.'},
+ {id:'fact1',slot:'Fact 1',title:'4 · FACT 1 – the beginning',vi:'Sự thật 1: chuyện BẮT ĐẦU thế nào? (bánh cho bà, bị cảm, hết đường)',story:[0],
+  think:['Why did the wolf go out that day?','What was wrong with him? (a cold?)','Fact = điều thật sự xảy ra, không có ý kiến của con. Dùng thì quá khứ.'],
+  ask:'What happened first? Write it like a reporter (the wolf / he).',
+  ideas:[['Good','The wolf had a cold.','Sói bị cảm.'],['Better','The wolf had a bad cold and he ran out of sugar.','Sói bị cảm và hết đường.'],['Best','The wolf was baking a birthday cake for his granny when he ran out of sugar, so he went to borrow some from his neighbours.','Sói đang làm bánh cho bà thì hết đường, nên đi mượn hàng xóm.']],
+  power:['was baking','ran out of','to borrow','neighbours','a bad cold'],
+  rules:[R.cap,R.end,R.third,R.past,R.fact,R.long(8),R.spell],
+  model:'The wolf was baking a birthday cake for his granny when he ran out of sugar, so he went to borrow some.'},
+ {id:'fact2',slot:'Fact 2',title:'5 · FACT 2 – the houses',vi:'Sự thật 2: chuyện gì xảy ra với nhà rơm và nhà gỗ?',story:[1,2],
+  think:['What did the wolf do at the doors?','What happened when he sneezed?','What happened to the first two pigs?'],
+  ask:'What happened at the straw and stick houses?',
+  ideas:[['Good','Two houses fell down.','Hai ngôi nhà bị sập.'],['Better','The wolf sneezed and the straw house fell down.','Sói hắt hơi và nhà rơm sập.'],['Best','When the wolf sneezed at the doors, the straw house and the stick house fell down, and he ate the two pigs inside.','Khi Sói hắt hơi, nhà rơm và nhà gỗ sập, và Sói ăn hai chú heo.']],
+  power:['when','sneezed','fell down','straw','sticks'],
+  rules:[R.cap,R.end,R.third,R.past,R.fact,R.link,R.long(8),R.spell],
+  model:'When the wolf sneezed at their doors, the straw house and the stick house fell down, and he ate the two pigs inside.'},
+ {id:'fact3',slot:'Fact 3',title:'6 · FACT 3 – the ending',vi:'Sự thật 3: nhà gạch, Heo 3 và cảnh sát – kết thúc ra sao?',story:[3,4],
+  think:['Did the brick house fall down?','Who arrived at the end?','Where is the wolf now?'],
+  ask:'How did the story end?',
+  ideas:[['Good','The police took the wolf.','Cảnh sát bắt Sói.'],['Better','The brick house did not fall down, so the wolf got angry.','Nhà gạch không sập nên Sói tức giận.'],['Best','The brick house stayed up, and the police arrested the wolf after he huffed and puffed at Pig 3\'s door.','Nhà gạch đứng vững, cảnh sát bắt Sói sau khi nó thổi phù phù vào cửa Heo 3.']],
+  power:['arrested','after','stayed up','jail','brick house'],
+  rules:[R.cap,R.end,R.third,R.past,R.fact,R.long(8),R.spell],
+  model:'The brick house stayed up, and the police arrested the wolf after he huffed and puffed at Pig 3\'s door.'},
+ {id:'quote',slot:'Witness',title:'7 · WHAT DID A WITNESS SAY?',vi:'Nhân chứng (witness) = người đã NHÌN THẤY. Viết đúng lời họ nói (con điền phần trong ngoặc kép). Rồi chọn ai nói.',
+  think:['Who saw it? Pig 3? A police officer? Granny? A neighbour?','What would they feel? Scared? Sure the wolf is bad? Sorry for him?','Lời nói thật: dùng I / we, có cảm xúc, có dấu ! hoặc ?','Dấu ngoặc kép đã in sẵn trên phiếu, con chỉ viết lời nói.'],
+  ask:'Write what the witness said (the words inside the speech marks).',
+  ideas:[['Good','I saw the wolf sneeze!','Tôi thấy Sói hắt hơi!'],['Better','I was so scared when the wolf huffed and puffed at my door!','Tôi rất sợ khi Sói thổi vào cửa nhà tôi! (Pig 3)'],['Best','He was holding an empty cup and sneezing like a hurricane, so I don\'t think he wanted to eat anyone!','Nó cầm cốc rỗng và hắt hơi như bão, nên tôi nghĩ nó không định ăn ai! (Granny / neighbour)']],
+  power:['I saw','so scared','like a hurricane','I couldn\'t believe','!'],
+  rules:[R.cap,R.qend,R.we,R.long(6),R.spell],
+  speaker:['Pig 3','Officer Bacon','Granny Wolf','Mrs Hen, a neighbour'],
+  model:'I was so scared when the wolf huffed and puffed at my door, but he never came inside!'},
+ {id:'advert',slot:'Advert',title:'★ CHALLENGE · ADVERT',vi:'Quảng cáo cho "Granny\'s Cake Shop": bán gì? giá bao nhiêu đồng? Thêm câu mời mua.',
+  think:['What cakes does Granny sell? (birthday cakes, sugar cookies…)','How much? Write the price in đồng: 50,000 đồng.','Why should people buy? Use a WOW adjective: delicious, fluffy, sweet.'],
+  ask:'Write a short advert: what she sells, the price and why people should come.',
+  ideas:[['Good','Granny\'s Cake Shop sells cakes. 50,000 đồng.','Bán bánh – 50.000 đồng.'],['Better','Delicious birthday cakes at Granny\'s Cake Shop – only 80,000 đồng each!','Bánh sinh nhật ngon – chỉ 80.000 đồng!'],['Best','Come to Granny\'s Cake Shop for fluffy birthday cakes (90,000 đồng) and sugar cookies (10,000 đồng). No wolves needed – we have plenty of sugar!','Mời đến tiệm: bánh 90.000đ, bánh quy 10.000đ. Không cần sói – tiệm đủ đường! (câu đùa)']],
+  power:['delicious','fluffy','only','each','Come to'],
+  rules:[R.cap,R.end,words(['cake','cookie','biscuit','bread','cupcake'],'You said what she sells.','Say what Granny sells: cakes, cookies…','Nói bà bán gì: cakes, cookies…'),[s=>/\d/.test(s)&&/đồng|dong|vnd/i.test(s),'Price in đồng. 💰','Add a price with a number and "đồng".','Thêm giá: số + đồng (ví dụ 50,000 đồng).'],R.spell],
+  model:'Come to Granny\'s Cake Shop for fluffy birthday cakes (90,000 đồng) and sugar cookies (10,000 đồng)!'},
+];
+let LS;try{LS=window.localStorage;LS.getItem('x')}catch(e){const m={};LS={getItem:k=>m[k]||null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]}}
+let S=JSON.parse(LS.getItem(KEY)||'{}');
+let cur=STEPS.findIndex(s=>!S[s.id]?.done); if(cur<0)cur=STEPS.length;
+let justSaved=null;
+const save=()=>LS.setItem(KEY,JSON.stringify(S));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+
+function drawPath(){
+ document.getElementById('path').innerHTML=STEPS.map((s,i)=>`<span class="dot ${S[s.id]?.done?'done':''} ${i===cur?'cur':''}" onclick="go(${i})">${s.slot}</span>`).join('')+
+  `<span class="dot ${cur===STEPS.length?'cur':''}" onclick="go(${STEPS.length})">⭐ Finish</span>`;
+}
+function go(i){cur=i;render();scrollTo(0,0)}
+function val(id){const ta=document.getElementById('ta');const i=STEPS.findIndex(s=>s.id===id);
+ if(i===cur&&ta)return{t:ta.value,now:true};return{t:S[id]?.text||'',now:false}}
+function slot(id,fmt){const v=val(id);let cls=(v.now?'now ':'')+(justSaved===id?'flash':'');
+ return v.t?`<span class="${cls}">${fmt?fmt(esc(v.t)):esc(v.t)}</span>`:'<span class="empty">________________</span>'}
+function drawSheet(){
+ const sp=S.speaker||'__________';
+ document.getElementById('sheet').innerHTML=`<div class="news">
+  <div class="mast">THE FAIRY TALE TIMES</div>
+  <div class="dateline"><span>WEDNESDAY 16 DECEMBER</span><span>CLASS 3B10 EDITION</span><span>PRICE: 45.000 ĐỒNG</span></div>
+  <div><b>Reporter:</b> ${slot('reporter')}</div>
+  <div class="box"><div class="lab">HEADLINE</div><div class="hl">${slot('headline')}</div></div>
+  <div class="grid">
+   <div><div class="box"><div class="lab">PICTURE (draw it!)</div>✏️ ${slot('picture')}</div>
+        <div class="box"><div class="lab">CAPTION</div>${slot('caption')}</div></div>
+   <div class="box"><div class="lab">THE FACTS</div>
+     <b>Fact 1</b><br>${slot('fact1')}<br><b>Fact 2</b><br>${slot('fact2')}<br><b>Fact 3</b><br>${slot('fact3')}</div>
+  </div>
+  <div class="box"><div class="lab">WHAT DID A WITNESS SAY?</div>“${slot('quote')}” said <b>${esc(sp)}</b>.</div>
+  <div class="box" style="border-style:dashed"><div class="lab">★ CHALLENGE: ADVERT</div>${slot('advert')}</div>
+ </div>`;
+ justSaved=null;
+}
+function render(){
+ drawPath();const st=document.getElementById('stage');
+ if(cur===STEPS.length){final(st);drawSheet();return}
+ const s=STEPS[cur],d=S[s.id]||{text:'',tries:0};
+ st.innerHTML=`<div class="card editor">
+  <h2>${s.title}</h2><div class="vi">${s.vi}</div>
+  <div class="think"><b>🤔 Think first</b> <span class="vi">(nghĩ trước khi viết)</span><ul>${s.think.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>
+  ${s.story?`<details style="margin-top:8px"><summary><b>📖 Evidence from the story</b> <span class="vi">(bấm để xem lại)</span></summary>${s.story.map(i=>`<div class="para"><b>${STORY_SHORT[i][0]}:</b> ${STORY_SHORT[i][1]}</div>`).join('')}</details>`:''}
+  <p style="font-size:18px"><b>${s.ask}</b> <button class="light" onclick="speak(STEPS[cur].ask)">🔊</button></p>
+  <div class="vi">💡 Ideas – tap one, then change it into YOUR words (Good → Better → Best):</div>
+  <div class="ideas">${s.ideas.map((x,i)=>`<div class="idea ${i==2?'best':''}" onclick="useIdea(${i})"><span class="lv">${x[0]}</span>${esc(x[1])}<span class="vi">${x[2]}</span></div>`).join('')}</div>
+  ${s.power.length?`<div class="vi" style="margin-top:8px">⚡ Power words – tap to add:</div><div class="chips">${s.power.map(c=>`<span class="chip" onclick="addChip(this.textContent)">${esc(c)}</span>`).join('')}</div>`:''}
+  <textarea id="ta" oninput="drawSheet()" placeholder="Write here…">${esc(d.text||'')}</textarea>
+  ${s.speaker?`<div class="stem">” said …</div><div class="chips">${s.speaker.map(c=>`<span class="chip" onclick="setSp(this.textContent)">${esc(c)}</span>`).join('')}</div>
+   <input class="small" id="sp" placeholder="Who said it?" value="${esc(S.speaker||'')}" oninput="S.speaker=this.value;save();drawSheet()">`:''}
+  <div><button onclick="check()">✅ Check ${d.tries?'again':''}</button>
+   ${cur>0?'<button class="light" onclick="go(cur-1)">⬅ Back</button>':''}</div>
+  <div id="fb"></div></div>`;
+ if(d.tries)showFb(d.lastRes,d.done);
+ drawSheet();
+}
+function setSp(t){S.speaker=t;save();document.getElementById('sp').value=t;drawSheet()}
+function useIdea(i){const ta=document.getElementById('ta');ta.value=STEPS[cur].ideas[i][1];ta.focus();drawSheet()}
+function addChip(t){const ta=document.getElementById('ta');ta.value=(ta.value.trim()+' '+t).trim();ta.focus();drawSheet()}
+function check(){
+ const s=STEPS[cur],t=document.getElementById('ta').value.trim();
+ if(!t){document.getElementById('fb').innerHTML='<div class="fb no">Write something first ✏️ <span class="vi">Con viết trước nhé.</span></div>';return}
+ if(s.speaker&&!S.speaker){document.getElementById('fb').innerHTML='<div class="fb no">Who said it? Choose or type a witness. <span class="vi">Chọn người nói nhé.</span></div>';return}
+ const d=S[s.id]=S[s.id]||{tries:0};d.text=t;d.tries++;
+ const res=s.rules.map(r=>r[0](t));d.lastRes=res;
+ const pass=res.filter(Boolean).length;
+ d.stars=Math.max(1,Math.round(pass/res.length*3));
+ d.copied=s.ideas.some(x=>x[1].toLowerCase()===t.toLowerCase());
+ if(pass===res.length||d.tries>=2){d.done=true;justSaved=s.id}
+ save();showFb(res,d.done);drawPath();drawSheet();
+ if(pass===res.length)speak('Brilliant!');
+}
+function showFb(res,done){
+ const s=STEPS[cur],d=S[s.id],all=res.every(Boolean),sp=spellErr(d.text);
+ let h=`<div class="fb"><div class="stars">${'⭐'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <small>Try ${d.tries}</small></div><ul>`;
+ s.rules.forEach((r,i)=>h+=res[i]?`<li class="ok">✔ ${r[1]}</li>`:`<li class="no">✘ ${r[2]} ${r===R.spell?esc(sp.join(', ')):''}<br><span class="vi">💡 ${r[3]}</span></li>`);
+ h+='</ul>';
+ if(d.copied)h+=`<div class="vi">✏️ You copied an idea exactly – change 2 or 3 words to make it yours! (Đổi vài từ cho thành câu của con nhé.)</div>`;
+ if(!done)h+=`<b>Fix the ✘ parts, then press Check again.</b> <span class="vi">Sửa chỗ ✘ rồi bấm Check lần 2.</span>`;
+ h+='</div>';
+ if(done){
+  h+=`<div class="model">📗 <b>Model answer:</b> ${esc(s.model)} <button class="light" onclick="speak(STEPS[cur].model)">🔊</button>
+   <div class="vi">Câu mẫu để tham khảo – con giữ câu của mình, hoặc sửa thêm rồi Check lại.</div></div>
+   <div class="fb">${all?'🎉 Saved! Look at your newspaper below 👇':'💾 Saved – see it in your newspaper below 👇'}</div>
+   <button onclick="go(cur+1)">Next ➡</button>`;
+ }
+ document.getElementById('fb').innerHTML=h;
+}
+function final(st){
+ const g=id=>S[id]?.done;
+ const ticks=[['A headline in capital letters',g('headline')&&S.headline.text===S.headline.text.toUpperCase()],
+  ['A picture and a caption (remember to DRAW it!)',g('picture')&&g('caption')],
+  ['3 facts from the story',g('fact1')&&g('fact2')&&g('fact3')],
+  ['A quote from a witness',g('quote')&&!!S.speaker],
+  ['★ Challenge: advert',g('advert')]];
+ st.innerHTML=`<div class="card"><h2>⭐ Your newspaper is ready!</h2>
+  <div class="tick">${ticks.map(([t,y])=>`<div class="${y?'y':''}">${y?'✅':'⬜'} ${t}</div>`).join('')}</div>
+  <p><b>Now copy each part onto your sheet in your neatest handwriting ✍️ and draw your picture.</b><br>
+  <span class="vi">Chép từng phần vào phiếu, nhớ cách chữ (finger space) và vẽ tranh theo kế hoạch.</span></p>
+  <button class="light" onclick="print()">🖨 Print</button>
+  <button class="light noprint" onclick="if(confirm('Start again? Everything will be deleted.')){LS.removeItem(KEY);S={};go(0)}">↺ Start again</button>
+ </div>`;
+}
+render();
+</script>
+</body>
+</html>

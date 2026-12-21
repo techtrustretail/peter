@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Side of the Story · The Wolf</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--mint:#bff0dc;--mint2:#7fd8b5;--choc:#5a3826;--cream:#fff8ef;--ok:#1f9d55;--no:#d64545;--hl:#fff1a8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,sans-serif;background:linear-gradient(#d9f7ea,#fff8ef);color:var(--choc);min-height:100vh}
+header{padding:18px 16px 6px;text-align:center}
+h1{font-family:Fredoka;margin:0;font-size:28px}
+.sub{font-size:15px;opacity:.8}
+.wrap{max-width:780px;margin:0 auto;padding:12px}
+.path{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.dot{font-family:Fredoka;border:2px solid var(--choc);border-radius:20px;padding:4px 10px;background:#fff;cursor:pointer;font-size:14px}
+.dot.done{background:var(--mint2)}.dot.cur{background:var(--choc);color:#fff}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 4px 0 #e6d6c4;margin-bottom:14px}
+h2{font-family:Fredoka;margin:0 0 6px;font-size:22px}
+h3{font-family:Fredoka;margin:12px 0 4px;font-size:16px}
+.vi{color:#8a6a55;font-size:14px;font-style:italic}
+.stem{font-family:Fredoka;font-size:20px;margin-top:10px}
+textarea{width:100%;font:18px Nunito;border:3px solid var(--mint2);border-radius:14px;padding:10px;min-height:76px;margin-top:6px}
+button{font-family:Fredoka;font-size:17px;border:0;border-radius:14px;padding:10px 16px;margin:8px 6px 0 0;cursor:pointer;background:var(--choc);color:#fff}
+button.light{background:var(--mint);color:var(--choc)}
+.ideas{display:grid;gap:6px;margin-top:4px}
+.idea{background:#f3fbf7;border:2px solid var(--mint);border-radius:12px;padding:7px 10px;cursor:pointer;font-size:15px}
+.idea:hover{border-color:var(--mint2)}
+.idea .lv{font-family:Fredoka;font-size:12px;background:var(--mint2);border-radius:8px;padding:1px 6px;margin-right:6px}
+.idea.best .lv{background:#ffb84d}
+.idea .vi{display:block;font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{background:var(--mint);border-radius:12px;padding:3px 9px;font-size:14px;cursor:pointer}
+.fb{margin-top:10px;border-radius:14px;padding:10px 12px;background:var(--cream)}
+.fb li{margin:4px 0}.ok{color:var(--ok)}.no{color:var(--no)}
+.model{margin-top:10px;border-radius:14px;padding:10px 12px;background:#e8f7ff}
+.stars{font-size:22px}
+/* live worksheet */
+.sheet{background:#fffdf7;border:3px dashed var(--choc);border-radius:18px;padding:14px 16px;font-size:18px;line-height:1.9}
+.sheet .row{margin:2px 0}
+.sheet b{font-family:Fredoka;font-weight:600}
+.sheet .fill{border-bottom:2px solid #c9b6a4;padding:0 3px}
+.sheet .empty{color:#c9b6a4}
+.sheet .now{background:var(--hl);border-radius:6px}
+.sheet .flash{animation:fl 1.2s}
+@keyframes fl{0%{background:#9ff0c9}100%{background:transparent}}
+.para{margin-top:10px;font-size:18px;line-height:1.8;background:#fff;border-radius:12px;padding:10px;border:2px solid var(--mint)}
+.tick{display:grid;grid-template-columns:1fr;gap:6px;margin-top:8px}
+.tick div{padding:6px 8px;border-radius:10px;background:#f5efe8}.tick .y{background:#d4f5e3}
+.rate{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+.rate span{font-family:Fredoka;width:38px;height:38px;border-radius:50%;border:2px solid var(--choc);display:grid;place-items:center;cursor:pointer;background:#fff}
+.rate span.on{background:var(--choc);color:#fff}
+a.home{position:fixed;top:10px;left:10px;text-decoration:none;font-size:26px}
+@media print{header,.path,button,.noprint,a.home,.editor{display:none!important}.card{box-shadow:none}}
+</style>
+</head>
+<body>
+<a class="home" href="../" title="Home">🏠</a>
+<header>
+  <h1>🐺 My Side of the Story · The Wolf</h1>
+  <div class="sub">Salty level · sentence starters · persuade the reader the wolf is not so bad!</div>
+  <div class="vi">Con là con Sói. Viết từng câu → Check → sửa → Check lần 2. Câu đã lưu hiện ngay trong phiếu bài tập bên dưới.</div>
+</header>
+<div class="wrap">
+  <div class="path" id="path"></div>
+  <div id="stage"></div>
+  <div class="card"><h2>📄 My worksheet (live)</h2>
+    <div class="vi">Phiếu của con — chữ vàng là câu con đang gõ, chữ đậm là câu đã lưu.</div>
+    <div id="sheet"></div></div>
+</div>
+<script>
+const KEY='peter-wolf-side-v1';
+const PAST=/\b(\w+ed|was|were|had|ran|saw|took|went|came|thought|felt|blew|ate|said|told|knew|got|made|began|did|could|didn't|wasn't|sneezed|knocked|wanted|asked|fell|caught)\b/i;
+const FEEL=/\b(nervous|embarrassed|lonely|hungry|starving|ashamed|sorry|guilty|upset|miserable|terrified|scared|frustrated|furious|hurt|misunderstood|helpless|confused|desperate|sad|angry|worried|shocked|ill|poorly|unwell|jealous|exhausted|heartbroken)\b/i;
+const FIRST=/\b(I|me|my)\b/;
+const LINK=/\b(because|so|although|but|when|while|until|even though|if|since|which)\b/i;
+const SPELL={nerves:'nervous',nervus:'nervous',beleive:'believe',belive:'believe',realy:'really',reely:'really',hous:'house',houses_:'',sneez:'sneeze',sneezd:'sneezed',sneesed:'sneezed',sugger:'sugar',shuger:'sugar',terible:'terrible',gilty:'guilty',embarassed:'embarrassed',embarrased:'embarrassed',lonley:'lonely',becuase:'because',becaus:'because',wen:'when',thier:'their',ther:'their',freind:'friend',frend:'friend',hungy:'hungry',hapened:'happened',happend:'happened',truely:'truly',plese:'please',pleas:'please',sory:'sorry',strait:'straw',neibour:'neighbour',neighbor:'neighbour',grany:'granny',cak:'cake',anoyed:'annoyed',accidently:'accidentally',acidentally:'accidentally'};
+const spellErr=s=>(s.toLowerCase().match(/[a-z']+/g)||[]).filter(w=>SPELL[w]).map(w=>w+' → '+SPELL[w]);
+
+const R={
+ cap:[s=>/^[A-Z]/.test(s.trim()),'Starts with a capital letter.','Start with a capital letter.','Viết hoa chữ cái đầu câu.'],
+ end:[s=>/[.!?]["”]?$/.test(s.trim()),'Ends with . ! or ?','Finish with a full stop (.) or !','Kết thúc bằng dấu . hoặc !'],
+ first:[s=>FIRST.test(s),'You wrote as the wolf (I / me / my).','Write as the wolf: use I, me or my (I is always a capital!).','Con là Sói: dùng I / me / my – chữ I luôn viết hoa.'],
+ past:[s=>PAST.test(s),'Past tense – it already happened.','Use the past tense: was, sneezed, knocked, wanted…','Dùng thì quá khứ: was, sneezed, wanted…'],
+ feel:[s=>FEEL.test(s),'Strong feeling word!','Use a feeling word: nervous, embarrassed, misunderstood…','Thêm từ cảm xúc: nervous, embarrassed, misunderstood…'],
+ link:[s=>LINK.test(s),'Complex sentence – joining word used!','Join two ideas with because / when / although / so.','Nối 2 ý bằng because / when / although / so (câu phức).'],
+ q:[s=>/\?["”]?$/.test(s.trim()),'It is a real question.','A question must end with ?','Câu hỏi phải kết thúc bằng dấu ?'],
+ long:n=>[s=>s.trim().split(/\s+/).length>=n,'Good detail.',`Add more detail (at least ${n} words).`,`Viết chi tiết hơn (ít nhất ${n} từ).`],
+ spell:[s=>!spellErr(s).length,'No spelling slips found.','Check spelling:','Sửa chính tả:'],
+};
+const words=(list,ok,en,vi)=>[s=>list.some(w=>new RegExp('\\b'+w,'i').test(s)),ok,en,vi];
+
+// Story retold in our own words (from the read-aloud video). use = which worksheet steps it helps.
+const STORY=[
+ {h:'1 · Who am I?',use:[],en:'My name is Alexander T. Wolf, but everybody calls me the Big Bad Wolf. Wolves eat small animals like rabbits and pigs. That is not bad – it is just how wolves are made, like you eating a burger.',vi:'Sói tên Alexander. Ai cũng gọi là "Sói Xấu Xa". Sói ăn thịt thú nhỏ là bản năng, giống người ăn bánh mì kẹp thịt.'},
+ {h:'2 · A cake for Granny',use:['really','truth'],en:'One day I was baking a birthday cake for my dear old granny. I had a terrible cold. Then I ran out of sugar, so I walked to my neighbour\'s house to borrow a cup.',vi:'Sói đang làm bánh sinh nhật cho bà, bị cảm nặng, hết đường nên sang nhà hàng xóm xin một cốc đường.'},
+ {h:'3 · The straw house',use:['says','really','felt'],en:'The first pig lived in a house made of straw. I knocked, but nobody answered. My nose began to itch and I sneezed a HUGE sneeze. The whole straw house fell down, and the first pig was dead inside it. It seemed silly to waste a good dinner, so I ate him.',vi:'Heo 1 ở nhà rơm. Sói gõ cửa, không ai trả lời. Sói hắt hơi thật to – nhà rơm sập, heo chết. Sói tiếc bữa tối nên ăn luôn.'},
+ {h:'4 · The stick house',use:['says','really'],en:'I still needed sugar, so I went to the second pig. His house was made of sticks. "Go away, Wolf, I\'m shaving!" he shouted. I sneezed again, the stick house fell down, and – you guessed it – I ate the second pig too.',vi:'Heo 2 ở nhà gỗ que, đuổi Sói đi. Sói lại hắt hơi, nhà sập, Sói lại ăn.'},
+ {h:'5 · The brick house',use:['felt','believe'],en:'The third pig lived in a strong brick house. He was very rude. He shouted, "Go away, Wolf!" and said something mean about my granny. That made me really angry, so I huffed and puffed and sneezed at his door.',vi:'Heo 3 ở nhà gạch, rất hỗn, nói xấu bà của Sói. Sói tức giận, thổi phù phù và hắt hơi vào cửa.'},
+ {h:'6 · Framed!',use:['says','felt','truth','please'],en:'At that moment the police arrived and took me away. The newspaper reporters did not think a sick wolf borrowing sugar was exciting, so they changed the story into "The Big Bad Wolf". I was framed! I am still in jail, and I only wanted a cup of sugar.',vi:'Cảnh sát đến bắt Sói. Nhà báo thấy chuyện "sói bị cảm đi xin đường" không hấp dẫn nên thêu dệt thành "Sói Xấu Xa". Sói bị đổ oan, vẫn ngồi tù.'},
+];
+const STEPS=[
+ {id:'says',stem:'The',title:'1 · What do THEY say about me?',vi:'Bằng chứng: ai nói xấu Sói? (ba chú heo, báo chí, cảnh sát). Xem đoạn 3, 4, 6.',
+  ask:'Who says something bad about you, and what do they say? Write: pigs / newspapers say that …',
+  ideas:[['Good','three little pigs say that I am a big, bad wolf.','Ba chú heo nói tôi là sói xấu xa.'],
+         ['Better','newspapers say that I huffed and puffed and blew the pigs\' houses down.','Báo chí nói tôi thổi sập nhà của các chú heo.'],
+         ['Best','newspapers say that I am the Big Bad Wolf who blew down two houses and gobbled up two little pigs on purpose.','Báo nói tôi cố tình thổi sập 2 căn nhà và ăn 2 chú heo – "on purpose" (cố ý).']],
+  power:['newspapers','huffed and puffed','on purpose','the Big Bad Wolf','gobbled up'],
+  rules:[R.end,words(['pig','newspaper','paper','reporter','police','people','everyone','story'],'You named who says it.','Say who says it: the pigs, the newspapers…','Nói ai nói: the pigs / the newspapers.'),words(['say'],'You used "say(s) that".','Keep "says that" / "say that".','Giữ cụm "say(s) that".'),words(['huff','puff','blew','eat','ate','gobbl','bad','house'],'You used evidence from the story.','Add evidence: huffed, puffed, blew down, ate…','Thêm bằng chứng: huffed, puffed, blew down, ate…'),R.long(8),R.spell],
+  model:'The newspapers say that I am the Big Bad Wolf who blew down two houses and gobbled up two little pigs on purpose.'},
+ {id:'really',stem:'but really',title:'2 · But really…',vi:'Sự thật: Sói đang làm bánh cho bà, hết đường, bị cảm và hắt hơi. Xem đoạn 2, 3.',
+  ask:'What REALLY happened? Use I / my + because / so.',
+  ideas:[['Good','I had a bad cold and I sneezed.','Tôi bị cảm và hắt hơi.'],
+         ['Better','I was baking a cake for my granny, so I went to borrow a cup of sugar.','Tôi làm bánh cho bà nên đi xin đường.'],
+         ['Best','I only wanted to borrow a cup of sugar for my granny\'s birthday cake, but I had a terrible cold and my huge sneeze knocked the straw house down by accident.','Tôi chỉ xin đường làm bánh cho bà, nhưng bị cảm, cú hắt hơi làm sập nhà rơm – vô tình.']],
+  power:['by accident','a terrible cold','a cup of sugar','birthday cake','I didn\'t mean to'],
+  rules:[R.end,R.first,R.past,R.link,R.long(10),R.spell],
+  model:'but really I only wanted to borrow a cup of sugar for my granny\'s birthday cake, and my terrible cold made me sneeze the straw house down by accident.'},
+ {id:'felt',stem:'I felt',title:'3 · I felt … when …',vi:'Cảm xúc: con đã viết "Nervous". Chọn 1 lúc trong truyện: nhà sập (đoạn 3), heo 3 nói xấu bà (đoạn 5), cảnh sát đến (đoạn 6).',
+  ask:'Write a feeling word, then "when" and what happened.',pre:'nervous when ',
+  ideas:[['Good','nervous when the straw house fell down.','Lo lắng khi nhà rơm sập.'],
+         ['Better','nervous and angry when the third pig said rude things about my granny.','Lo và tức khi heo 3 nói xấu bà.'],
+         ['Best','nervous and misunderstood when the police grabbed me, because nobody wanted to hear my side of the story.','Lo lắng, bị hiểu lầm khi cảnh sát bắt, vì không ai nghe Sói.']],
+  power:['nervous','embarrassed','misunderstood','furious','helpless','heartbroken'],
+  rules:[R.end,R.feel,words(['when'],'You used "when" to explain.','Keep "when" and say what happened.','Giữ "when" (khi) và kể chuyện gì xảy ra.'),R.past,R.long(7),R.spell],
+  model:'I felt nervous and misunderstood when the police grabbed me, because nobody wanted to hear my side of the story.'},
+ {id:'believe',stem:'Do you believe',title:'4 · Ask the reader',vi:'Hỏi người đọc một câu khiến họ phải nghĩ lại (đoạn 5, 6).',
+  ask:'Ask the reader a question. End with ?',
+  ideas:[['Good','that I am bad?','Bạn tin tôi xấu không?'],
+         ['Better','that a sick wolf with a cold is a monster?','Một con sói bị cảm là quái vật sao?'],
+         ['Best','that a sneezing wolf who was baking a cake for his granny is really the villain of this story?','Sói hắt hơi đang làm bánh cho bà mà là kẻ ác sao?']],
+  power:['villain','just because','a sneezing wolf','the newspapers','really'],
+  rules:[R.q,words(['I','me','my','wolf'],'You asked about yourself, the wolf.','Ask about you, the wolf: "…that I …?"','Hỏi về Sói: "…that I …?"'),R.long(7),R.spell],
+  model:'Do you believe that a sneezing wolf who was baking a cake for his granny is really the villain of this story?'},
+ {id:'truth',stem:'The truth is',title:'5 · The truth is…',vi:'Khẳng định sự thật – Sói bị đổ oan (framed). Dùng although / because (đoạn 6).',
+  ask:'Tell the truth about yourself. Try "although" or "because".',
+  ideas:[['Good','I was framed.','Tôi bị đổ oan.'],
+         ['Better','I was framed because the reporters wanted an exciting story.','Tôi bị đổ oan vì nhà báo muốn chuyện giật gân.'],
+         ['Best','although I ate two pigs, I never meant to blow their houses down; the reporters changed my story because a sick wolf borrowing sugar was too boring.','Dù đã ăn 2 heo, tôi không cố ý thổi sập nhà; nhà báo sửa chuyện vì chuyện thật quá nhàm.']],
+  power:['framed','although','reporters','I never meant to','too boring'],
+  rules:[R.end,R.first,R.link,R.long(10),R.spell],
+  model:'The truth is, although I ate two pigs, I never meant to blow their houses down, and the reporters changed my story because a sick wolf borrowing sugar was too boring.'},
+ {id:'please',stem:'So please',title:'6 · So please…',vi:'Kêu gọi người đọc làm gì đó cho Sói (đoạn 6: Sói vẫn ngồi tù).',
+  ask:'Ask the reader to do something. You can end with !',
+  ideas:[['Good','believe me.','Hãy tin tôi.'],
+         ['Better','believe my story and help me get out of jail.','Tin tôi và giúp tôi ra tù.'],
+         ['Best','tell everyone the true story and lend this poor, sneezy wolf a cup of sugar instead of locking him up!','Kể chuyện thật cho mọi người và cho Sói mượn đường thay vì nhốt nó!']],
+  power:['the true story','a second chance','get out of jail','poor wolf','a cup of sugar'],
+  rules:[R.end,words(['believe','listen','give','forgive','tell','help','remember','let','lend','free'],'Clear request (believe / tell / help…).','Tell the reader what to do: believe, tell, help…','Nói người đọc làm gì: believe, tell, help…'),R.long(7),R.spell],
+  model:'So please tell everyone the true story and give this poor, sneezy wolf a second chance!'},
+ {id:'next',stem:'My next step:',title:'7 · My next step',vi:'Lời cô dặn: complex sentences, chính tả, dấu câu, làm đủ các phần. Chọn 1 việc.',
+  ask:'What will you do better next time?',
+  ideas:[['Good','check my spelling.','Kiểm tra chính tả.'],
+         ['Better','use more complex sentences with because and although.','Dùng thêm câu phức.'],
+         ['Best','check every full stop and capital letter, and use one complex sentence in each part.','Soát dấu chấm, chữ hoa; mỗi phần 1 câu phức.']],
+  power:['complex sentences','spelling','full stops','capital letters','complete every part'],
+  rules:[R.end,R.long(4),R.spell],
+  model:'My next step: check my spelling and full stops, and use a complex sentence in every part.'},
+];
+let LS;try{LS=window.localStorage;LS.getItem('x')}catch(e){const m={};LS={getItem:k=>m[k]||null,setItem:(k,v)=>m[k]=v,removeItem:k=>delete m[k]}}
+let S=JSON.parse(LS.getItem(KEY)||'{}');
+let cur=STEPS.findIndex(s=>!S[s.id]?.done); if(cur<0)cur=STEPS.length;
+let justSaved=null;
+const save=()=>LS.setItem(KEY,JSON.stringify(S));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.9;speechSynthesis.speak(u)}catch(e){}}
+const KEYW=/(cup of sugar|birthday cake|granny|terrible cold|sneezed?|straw|sticks|brick|rude|police|reporters|newspaper|framed|jail|ate him|ate the second pig too)/gi;
+const hi=t=>esc(t).replace(KEYW,'<mark>$1</mark>');
+const full=(s,t)=>(s.stem+' '+t).replace(/\s+/g,' ').trim();
+
+function drawPath(){
+ document.getElementById('path').innerHTML=`<span class="dot ${cur===-2?'cur':''} ${S.read?'done':''}" onclick="go(-2)">📖 Story</span>`+`<span class="dot ${S.rs?'done':''} ${cur===-1?'cur':''}" onclick="go(-1)">🐺 Rating</span>`+
+  STEPS.map((s,i)=>`<span class="dot ${S[s.id]?.done?'done':''} ${i===cur?'cur':''}" onclick="go(${i})">${i+1}</span>`).join('')+
+  `<span class="dot ${cur===STEPS.length?'cur':''}" onclick="go(${STEPS.length})">⭐ Finish</span>`;
+}
+function go(i){cur=i;render();scrollTo(0,0)}
+
+function drawSheet(){
+ const ta=document.getElementById('ta');
+ const rows=STEPS.map((s,i)=>{
+  let t=S[s.id]?.text||'',cls='fill';
+  if(i===cur&&ta){t=ta.value;cls+=' now'}
+  if(s.id===justSaved)cls+=' flash';
+  const body=t?esc(t):'<span class="empty">________________________</span>';
+  return `<div class="row"><b>${esc(s.stem)}</b> <span class="${cls}">${body}</span></div>`;
+ }).join('');
+ const rate=`<div class="row"><b>I am writing as:</b> ☑ the Wolf · <b>Wolf rating</b> Start: <span class="fill">${S.rs||'__'}</span> End: <span class="fill">${S.re||'__'}</span></div>`;
+ const para=STEPS.filter(s=>s.id!=='next').map((s,i)=>{const t=(STEPS.indexOf(s)===cur&&ta)?ta.value:(S[s.id]?.text||'');return t?full(s,t):''}).filter(Boolean).join(' ');
+ document.getElementById('sheet').innerHTML=`<div class="sheet">${rate}<div class="row"><b>Let me tell you what really happened.</b></div>${rows}</div>`+
+  (para?`<h3>📒 Read it as one paragraph</h3><div class="para">Let me tell you what really happened. ${esc(para)}</div>
+  <button class="light noprint" onclick="speak(document.querySelector('.para').innerText)">🔊 Listen to my paragraph</button>`:'');
+ justSaved=null;
+}
+
+function rating(key,label,vi){
+ return `<h3>${label}</h3><div class="vi">${vi}</div><div class="rate">${[1,2,3,4,5,6,7,8,9,10].map(n=>`<span class="${S[key]==n?'on':''}" onclick="S['${key}']=${n};save();render()">${n}</span>`).join('')}</div>`;
+}
+function render(){
+ drawPath();const st=document.getElementById('stage');
+ if(cur===-2){S.read=1;save();st.innerHTML=`<div class="card editor"><h2>📖 The story – told by the Wolf</h2>
+  <div class="vi">Truyện kể lại theo video (bằng lời đơn giản). Đọc hoặc bấm 🔊 nghe từng đoạn. Chữ <mark>vàng</mark> là bằng chứng con dùng khi viết.</div>
+  ${STORY.map((p,i)=>`<h3>${p.h} <button class="light" onclick="speak(STORY[${i}].en)">🔊</button></h3><div class="para" style="margin-top:2px">${hi(p.en)}</div><div class="vi">${p.vi}</div>`).join('')}
+  <button onclick="go(-1)">Next: Wolf rating ➡</button></div>`;drawSheet();return}
+ if(cur===-1){st.innerHTML=`<div class="card editor"><h2>🐺 Wolf rating · Start</h2>
+  ${rating('rs','How BAD is the wolf? (1 = kind, 10 = very bad)','Trước khi viết: con nghĩ Sói xấu cỡ nào? Sau khi viết xong sẽ chấm lại ở cuối.')}
+  <button onclick="go(0)">Start writing ➡</button></div>`;drawSheet();return}
+ if(cur===STEPS.length){final(st);drawSheet();return}
+ const s=STEPS[cur],d=S[s.id]||{text:s.pre||'',tries:0};
+ st.innerHTML=`<div class="card editor">
+  <h2>${s.title}</h2><div class="vi">${s.vi}</div>
+  <p style="font-size:18px"><b>${s.ask}</b> <button class="light" onclick="speak(STEPS[cur].ask)">🔊</button></p>
+  <div class="vi">💡 Ideas – tap one to use it, then change it into YOUR words (Good → Better → Best):</div>
+  <div class="ideas">${s.ideas.map((x,i)=>`<div class="idea ${i==2?'best':''}" onclick="useIdea(${i})"><span class="lv">${x[0]}</span>${esc(x[1])}<span class="vi">${x[2]}</span></div>`).join('')}</div>
+  <div class="vi" style="margin-top:8px">⚡ Power words – tap to add:</div>
+  <div class="chips">${s.power.map(c=>`<span class="chip" onclick="addChip(this.textContent)">${esc(c)}</span>`).join('')}</div>
+  <details style="margin-top:8px"><summary><b>📖 Evidence from the story</b> <span class="vi">(bấm để mở đoạn truyện liên quan)</span></summary>${STORY.filter(p=>p.use.includes(s.id)).map(p=>`<div class="para"><b>${p.h}</b> ${hi(p.en)}</div>`).join('')}</details>
+  <div class="stem">${esc(s.stem)} …</div>
+  <textarea id="ta" oninput="drawSheet()" placeholder="Write the rest of the sentence…">${esc(d.text||'')}</textarea>
+  <div><button onclick="check()">✅ Check ${d.tries?'again':''}</button>
+   <button class="light" onclick="go(cur-1)">⬅ Back</button></div>
+  <div id="fb"></div></div>`;
+ if(d.tries)showFb(d.lastRes,d.done);
+ drawSheet();
+}
+function useIdea(i){const ta=document.getElementById('ta');ta.value=STEPS[cur].ideas[i][1];ta.focus();drawSheet()}
+function addChip(t){const ta=document.getElementById('ta');ta.value=(ta.value.trim()+' '+t).trim();ta.focus();drawSheet()}
+function check(){
+ const s=STEPS[cur],t=document.getElementById('ta').value.trim();
+ if(t.split(/\s+/).length<2){document.getElementById('fb').innerHTML='<div class="fb no">Write a sentence first ✏️ <span class="vi">Con viết câu trước nhé.</span></div>';return}
+ const d=S[s.id]=S[s.id]||{tries:0};d.text=t;d.tries++;
+ const res=s.rules.map(r=>r[0](full(s,t)));d.lastRes=res;
+ const pass=res.filter(Boolean).length;
+ d.stars=Math.max(1,Math.round(pass/res.length*3));
+ // copied an idea word-for-word? still allowed but nudged
+ d.copied=s.ideas.some(x=>x[1].toLowerCase()===t.toLowerCase());
+ if(pass===res.length||d.tries>=2){d.done=true;justSaved=s.id}
+ save();showFb(res,d.done);drawPath();drawSheet();
+ if(pass===res.length)speak('Brilliant!');
+}
+function showFb(res,done){
+ const s=STEPS[cur],d=S[s.id],all=res.every(Boolean),sp=spellErr(full(s,d.text));
+ let h=`<div class="fb"><div class="stars">${'⭐'.repeat(d.stars)}${'☆'.repeat(3-d.stars)} <small>Try ${d.tries}</small></div><ul>`;
+ s.rules.forEach((r,i)=>h+=res[i]?`<li class="ok">✔ ${r[1]}</li>`:`<li class="no">✘ ${r[2]} ${r===R.spell?esc(sp.join(', ')):''}<br><span class="vi">💡 ${r[3]}</span></li>`);
+ h+='</ul>';
+ if(d.copied)h+=`<div class="vi">✏️ You copied an idea exactly – change 2 or 3 words to make it yours! (Con đổi vài từ cho thành câu của con nhé.)</div>`;
+ if(!done)h+=`<b>Fix the ✘ parts, then press Check again.</b> <span class="vi">Sửa chỗ ✘ rồi bấm Check lần 2.</span>`;
+ h+='</div>';
+ if(done){
+  h+=`<div class="model">📗 <b>Model answer:</b> ${esc(s.model)} <button class="light" onclick="speak(STEPS[cur].model)">🔊</button>
+   <div class="vi">Câu mẫu để tham khảo – con giữ câu của mình, hoặc sửa thêm rồi Check lại.</div></div>
+   <div class="fb">${all?'🎉 Saved! Look at your worksheet below 👇':'💾 Saved – see it in your worksheet below 👇'} <span class="vi">Câu đã vào phiếu bên dưới.</span></div>
+   <button onclick="go(cur+1)">Next step ➡</button>`;
+ }
+ document.getElementById('fb').innerHTML=h;
+}
+function final(st){
+ const all=STEPS.map(s=>S[s.id]?.text?full(s,S[s.id].text):'').join(' ');
+ const fw=new Set((all.match(new RegExp(FEEL.source,'gi'))||[]).map(w=>w.toLowerCase()));
+ const cx=(all.match(/\b(because|although|when|so|while|even though)\b/gi)||[]).length;
+ const ticks=[['I wrote as my character, using I, me and my.',FIRST.test(all)],
+  ['I used evidence from the story: "___ says… but really…"',!!(S.says?.done&&S.really?.done)],
+  ['I used feeling words to persuade the reader.',fw.size>=2],
+  ['Teacher: complex sentences (because / although / when…) ×3',cx>=3],
+  ['Teacher: spelling and punctuation checked',!spellErr(all).length],
+  ['Teacher: all parts completed (+ Wolf rating start & end)',STEPS.every(s=>S[s.id]?.done)&&S.rs&&S.re]];
+ const missing=STEPS.filter(s=>!S[s.id]?.done);
+ st.innerHTML=`<div class="card"><h2>⭐ Finished! Check your success criteria</h2>
+  ${missing.length?`<div class="fb no">Still to do: ${missing.map(s=>s.title).join(', ')} <span class="vi">Con còn bước chưa làm.</span></div>`:''}
+  <div class="tick">${ticks.map(([t,y])=>`<div class="${y?'y':''}">${y?'✅':'⬜'} ${t}</div>`).join('')}</div>
+  <p class="vi">Feeling words: ${[...fw].join(', ')||'–'} · Joining words: ${cx}</p>
+  ${rating('re','🐺 Wolf rating · End – how bad is the wolf NOW?','Sau khi đọc bài của con: Sói còn xấu cỡ nào? (Start: '+(S.rs||'?')+')')}
+  <p><b>Now copy each line onto your sheet in your neatest handwriting ✍️</b><br><span class="vi">Chép từng dòng trong phiếu bên dưới vào giấy, nhớ cách chữ (finger space). Bố mẹ có thể bấm In.</span></p>
+  <button class="light" onclick="print()">🖨 Print</button>
+  <button class="light noprint" onclick="if(confirm('Start again? Your sentences will be deleted.')){LS.removeItem(KEY);S={};go(-2)}">↺ Start again</button>
+ </div>`;
+}
+if(!S.read&&cur===0)cur=-2;else if(!S.rs&&cur===0)cur=-1;
+render();
+</script>
+</body>
+</html>
